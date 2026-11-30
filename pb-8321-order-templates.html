@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PB-8321 — шаблоны приказов в iikoWeb (гибрид)</title>
+<!--
+  PB-8321 «Альтернатива шаблонам приказов» — прототип для встречи с OnePriceCoffee.
+  Оболочка — организмы ДС iikoWeb (connect.js: шапка + боковое меню «Меню и цены»),
+  содержимое — компоненты ДС (ds-btn, ds-tabs, ds-checkbox, ds-chips, ds-status, ds-banner, ds-dialog-*).
+  Данные — из выгрузки приказов OPC от 28.10.2026: имена наборов (бывших шаблонов), позиции, артикулы,
+  рестораны. Цены синтетические.
+  Экраны: ?state=default|new|pick|order|stores|dialog-stores|prices|calc|save-set|sets|empty|loading|validation|server|done
+-->
+<script>
+  window.APP_SIDENAV_OPEN = 'menu';
+  window.dsLayouts = {
+    'проект': 'PB-8321 · Наборы позиций вместо шаблонов приказов',
+    'адаптив': true,
+    'шаги': [
+      { file: 'PB-8321-prototype.html', state: 'default',        title: 'Приказы — список',        hint: 'Точка входа, вкладки «Приказы / Наборы позиций»' },
+      { file: 'PB-8321-prototype.html', state: 'new',            title: 'Новый приказ',            hint: 'Три способа: пустой, из набора, копия' },
+      { file: 'PB-8321-prototype.html', state: 'pick',           title: 'Выбор набора',            hint: 'Шаблоны OPC с числом позиций' },
+      { file: 'PB-8321-prototype.html', state: 'order',          title: 'Приказ — основная',       hint: 'Даты пустые, комментарий про набор' },
+      { file: 'PB-8321-prototype.html', state: 'stores',         title: 'Приказ — рестораны',      hint: 'Наборы точек и чипы выбранных' },
+      { file: 'PB-8321-prototype.html', state: 'dialog-stores',  title: 'Выбор ресторанов',        hint: 'Поиск, чекбоксы, «Выбрать все»' },
+      { file: 'PB-8321-prototype.html', state: 'prices',         title: 'Приказ — цены',           hint: 'Цены набора по категориям' },
+      { file: 'PB-8321-prototype.html', state: 'calc',           title: 'Редактирование цен',      hint: 'Наценка категории и округление' },
+      { file: 'PB-8321-prototype.html', state: 'save-set',       title: 'Сохранить как набор',     hint: 'Из приказа в набор' },
+      { file: 'PB-8321-prototype.html', state: 'sets',           title: 'Наборы позиций',          hint: 'Список шаблонов OPC' },
+      { file: 'PB-8321-prototype.html', state: 'empty',          title: 'Наборов нет',             hint: 'Empty state' },
+      { file: 'PB-8321-prototype.html', state: 'loading',        title: 'Загрузка',                hint: 'Скелетон таблицы' },
+      { file: 'PB-8321-prototype.html', state: 'validation',     title: 'Не заполнена дата',       hint: 'Ошибка проведения' },
+      { file: 'PB-8321-prototype.html', state: 'server',         title: 'Ошибка сервера',          hint: 'Баннер и повтор' },
+      { file: 'PB-8321-prototype.html', state: 'done',           title: 'Приказ проведён',         hint: 'Успех и возврат в список' }
+    ]
+  };
+</script>
+<script src="https://iiko-ds.github.io/Design-System/connect.js" defer></script>
+<style>
+  /* Обвязка страницы: только токены ДС. Каркас продукта — рельс 52 + панель 260 + шапка 64. */
+  html, body { height: 100%; margin: 0; }
+  body { overflow: hidden; background: var(--ds-color-surface-default); }
+  .panel { width: 100% !important; max-width: 100% !important; height: 100vh; display: block; background: var(--ds-color-surface-default); overflow: hidden; }
+  .frame { height: calc(100vh - 52px); min-height: 0; padding: 0 !important; display: flex; flex-direction: column; overflow: hidden; }
+  /* панель ревью ДС на экране продукта не нужна */
+  .dsr-bar, .dsr-chrome, .dsr-nav, .dsr-restore { display: none !important; }
+  body.dsr-page { overflow: hidden; }
+  body.dsr-page .panel { height: 100vh !important; margin: 0 !important; }
+  .material-icons { font-family: 'Material Icons Outlined'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+
+  .iw-app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--ds-color-surface-default); color: var(--ds-color-text-primary); font-family: var(--ds-typography-font-family-family); font-size: 14px; line-height: 20px; }
+  .iw-app[hidden] { display: none !important; }
+
+  /* Шапка страницы */
+  .iw-head { flex: none; padding: 16px 24px 0; }
+  .iw-head__row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+  .iw-title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .iw-title__num { color: var(--ds-color-text-secondary); font-weight: 400; }
+  .iw-head__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+  .iw-head__actions .ds-btn { height: 36px; border-radius: var(--ds-radius-2x); text-transform: uppercase; letter-spacing: .3px; font-weight: 500; }
+  .iw-search { width: 240px; }
+  .iw-search .ds-search { width: 100%; }
+  .iw-search .ds-search__label { flex: 1 1 auto; min-width: 0; }
+  .ds-search__label { display: flex; align-items: center; min-width: 0; }
+  .ds-search__label input { border: 0; outline: 0; background: transparent; font-family: var(--ds-typography-font-family-family); font-size: var(--ds-typography-font-size-3-5x); font-weight: 400; color: var(--ds-color-text-primary); width: 100%; min-width: 0; padding: 0; }
+
+  /* Вкладки */
+  .iw-tabs { display: flex; align-items: stretch; gap: 4px; padding: 0 24px; margin-top: 12px; border-bottom: 1px solid var(--ds-color-stroke-default); }
+  .iw-tabs .ds-tab { height: 48px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; border-radius: var(--ds-radius-0); background: none; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: var(--ds-color-text-secondary); }
+  .iw-tabs .ds-tab:hover { color: var(--ds-color-text-primary); background: var(--ds-color-tab-inactive-hover-background); }
+  .iw-tabs .ds-tab--active { color: var(--ds-color-text-accent); border-bottom-color: var(--ds-color-stroke-accent); }
+
+  /* Содержимое */
+  .iw-main { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 24px 24px; }
+  .iw-toolbar { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .iw-toolbar__right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .iw-hint { color: var(--ds-color-text-secondary); font-size: 13px; line-height: 18px; max-width: 760px; }
+  .iw-hint--accent { color: var(--ds-color-text-primary); }
+
+  /* Таблица: grid-обёртка поверх ячеек ДС (строка ДС — колонка, см. журнал ДС) */
+  .iw-tbl { border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); overflow: hidden; background: var(--ds-color-surface-default); }
+  .iw-tbl__head, .iw-row { display: grid; align-items: stretch; }
+  .iw-tbl__head { background: var(--ds-color-table-cell-header-default-background); border-bottom: 1px solid var(--ds-color-stroke-default); }
+  .iw-tbl__head .ds-table-header-cell { flex-direction: row; min-height: 40px; padding: 0 12px; align-items: center; background: transparent; border: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ds-color-text-secondary); white-space: nowrap; }
+  .iw-row { border-bottom: 1px solid var(--ds-color-table-row-content-border-color); background: var(--ds-color-table-row-content-default-background); min-height: 44px; }
+  .iw-row:last-child { border-bottom: 0; }
+  .iw-row:hover { background: var(--ds-color-table-row-content-hover-background); }
+  .iw-row--click { cursor: pointer; }
+  .iw-cell { display: flex; align-items: center; gap: 6px; padding: 8px 12px; min-width: 0; font-size: 14px; }
+  .iw-cell--num { color: var(--ds-color-text-secondary); justify-content: flex-end; font-variant-numeric: tabular-nums; }
+  .iw-cell--center { justify-content: center; }
+  .iw-cell--muted { color: var(--ds-color-text-secondary); }
+  .iw-cell--nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iw-link { color: var(--ds-color-text-accent); background: none; border: 0; padding: 0; font-family: var(--ds-typography-font-family-family); font-size: inherit; cursor: pointer; }
+  .iw-link:hover { text-decoration: underline; }
+  .iw-tbl--orders .iw-tbl__head, .iw-tbl--orders .iw-row { grid-template-columns: 60px 104px 104px minmax(150px, 1.3fr) minmax(104px, .9fr) 72px 112px minmax(116px, .85fr); }
+  .iw-tbl--orders .iw-cell, .iw-tbl--orders .iw-tbl__head > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iw-tbl--sets .iw-tbl__head, .iw-tbl--sets .iw-row { grid-template-columns: minmax(196px, 1.5fr) 88px 70px 64px 76px 86px 140px 132px; }
+  .iw-tbl--sets .iw-tbl__head > *, .iw-tbl--sets .iw-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iw-tbl--prices .iw-tbl__head, .iw-tbl--prices .iw-row { grid-template-columns: 40px 36px minmax(200px, 1.6fr) 72px 116px repeat(3, minmax(104px, 1fr)); }
+  .iw-tbl--prices .iw-cell, .iw-tbl--prices .iw-tbl__head > * { min-width: 0; }
+  @media (max-width: 1400px) {
+    .iw-title { font-size: 20px; line-height: 28px; }
+    .iw-head__row { flex-wrap: wrap; row-gap: 8px; }
+  }
+  .iw-group-cell { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 40px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ds-color-text-secondary); border-bottom: 1px solid var(--ds-color-stroke-default); }
+  .iw-cat { display: flex; flex-direction: column; gap: 2px; justify-content: center; padding: 6px 12px; background: var(--ds-color-table-cell-header-default-background); border-bottom: 1px solid var(--ds-color-stroke-default); border-left: 1px solid var(--ds-color-stroke-default); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .iw-cat span { color: var(--ds-color-text-secondary); font-weight: 400; }
+  .iw-price { justify-content: flex-end; font-variant-numeric: tabular-nums; padding: 0 8px; }
+  .iw-price input { width: 100%; height: 32px; border: 1px solid transparent; border-radius: var(--ds-radius-1x, 4px); background: transparent; text-align: right; font-family: var(--ds-typography-font-family-family); font-size: var(--ds-typography-font-size-3-5x); color: var(--ds-color-text-primary); padding: 0 6px; }
+  .iw-price input:hover { border-color: var(--ds-color-stroke-default); }
+  .iw-price input:focus { outline: none; border-color: var(--ds-color-stroke-accent); background: var(--ds-color-surface-default); }
+  .iw-price--manual input { background: var(--ds-color-banners-warning-background); }
+  .iw-price__old { color: var(--ds-color-text-secondary); justify-content: flex-end; font-variant-numeric: tabular-nums; }
+
+  /* Подвал */
+  .iw-foot { flex: none; display: flex; align-items: center; gap: 20px; padding: 8px 24px; border-top: 1px solid var(--ds-color-stroke-default); background: var(--ds-color-surface-default); }
+  .iw-foot__stat { color: var(--ds-color-text-secondary); font-size: 13px; }
+  .iw-foot__stat b { color: var(--ds-color-text-primary); font-weight: 500; }
+  .iw-foot__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .iw-foot__actions .ds-btn { height: 36px; border-radius: var(--ds-radius-2x); text-transform: uppercase; letter-spacing: .3px; font-weight: 500; }
+
+  /* Поля */
+  .iw-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 980px; }
+  .iw-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .iw-field--wide { grid-column: 1 / -1; }
+  .iw-label { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); }
+  .iw-input, .iw-select { height: 40px; padding: 0 12px; border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); background: var(--ds-color-surface-default); font-family: var(--ds-typography-font-family-family); font-size: var(--ds-typography-font-size-3-5x); color: var(--ds-color-text-primary); }
+  .iw-input:focus, .iw-select:focus { outline: none; border-color: var(--ds-color-stroke-accent); }
+  .iw-input[readonly] { background: var(--ds-color-surface-default-variant); color: var(--ds-color-text-secondary); }
+  .iw-support { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); }
+  .iw-error { font-size: 12px; line-height: 16px; color: var(--ds-color-text-negative); }
+
+  .iw-card { border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); padding: 16px; max-width: 980px; background: var(--ds-color-surface-default); }
+  .iw-card + .iw-card { margin-top: 16px; }
+  .iw-card__title { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 500; }
+  .iw-row-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .iw-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Диалоги */
+  .iw-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ds-color-backdrop-background); }
+  .iw-overlay[hidden] { display: none !important; }
+  .iw-dialog { width: 560px; max-width: calc(100vw - 48px); max-height: calc(100vh - 64px); display: flex; flex-direction: column; }
+  .iw-dialog--wide { width: 720px; }
+  .iw-dialog .ds-dialog-header { flex: none; }
+  .iw-dlg-head { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; padding: 20px 24px 8px; }
+  .iw-dlg-head__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+  .iw-dlg-close { flex: none; color: var(--ds-color-icon-secondary); }
+  .iw-dlg-close .material-icons { font-size: 20px; }
+  .iw-dialog .ds-dialog-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .iw-dialog__body { padding: 8px 24px 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  .iw-dialog__foot { flex: none; display: flex; align-items: center; gap: 8px; justify-content: flex-end; padding: 12px 24px 16px; }
+  .iw-dialog__head-icon { cursor: pointer; }
+  .iw-dlg-title { display: block; font-size: 20px; line-height: 28px; font-weight: 500; }
+  .iw-dlg-desc { display: block; color: var(--ds-color-text-secondary); font-size: 13px; line-height: 18px; margin-top: 2px; }
+
+  .iw-choice { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); cursor: pointer; }
+  .iw-choice:hover { background: var(--ds-color-surface-hover); }
+  .iw-choice--on { border-color: var(--ds-color-stroke-accent); background: var(--ds-color-brand-accent-super-lightest); }
+  .iw-choice__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .iw-choice__title { font-weight: 500; }
+  .iw-choice__desc { color: var(--ds-color-text-secondary); font-size: 13px; line-height: 18px; }
+
+  .iw-pick-search { margin-bottom: 4px; }
+  .iw-pick-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); }
+  .iw-pick-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--ds-color-table-row-content-border-color); cursor: pointer; }
+  .iw-pick-row:last-child { border-bottom: 0; }
+  .iw-pick-row:hover { background: var(--ds-color-table-row-content-hover-background); }
+  .iw-pick-row--on { background: var(--ds-color-brand-accent-super-lightest); }
+  .iw-pick-row__main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .iw-pick-row__name { font-weight: 500; }
+  .iw-pick-row__meta { color: var(--ds-color-text-secondary); font-size: 12px; line-height: 16px; }
+  .iw-pick-count { margin-left: auto; color: var(--ds-color-text-secondary); font-size: 13px; white-space: nowrap; }
+
+  /* Пусто / загрузка */
+  .iw-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 320px; border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); text-align: center; padding: 24px; }
+  .iw-empty .material-icons { font-size: 40px; color: var(--ds-color-icon-secondary); }
+  .iw-empty h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
+  .iw-empty p { margin: 0; color: var(--ds-color-text-secondary); max-width: 420px; }
+  .iw-skel { display: grid; grid-template-columns: 72px 110px 110px minmax(180px, 1.4fr) minmax(140px, 1fr) 78px 132px minmax(140px, .9fr); align-items: center; min-height: 44px; border-bottom: 1px solid var(--ds-color-table-row-content-border-color); }
+  .iw-skel__bar { height: 10px; margin: 0 12px; border-radius: var(--ds-radius-circular); background: var(--ds-color-surface-hover); animation: iw-pulse 1.4s ease-in-out infinite; }
+  @keyframes iw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  .iw-banners { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .iw-banners .ds-banner { width: 100%; box-sizing: border-box; }
+
+  .iw-toast { position: fixed; right: 24px; bottom: 64px; z-index: 1200; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--ds-radius-2x); background: var(--ds-color-text-primary); color: var(--ds-color-text-inversive); box-shadow: var(--ds-shadow-shadows-08-dp-s); font-size: 14px; }
+  .iw-toast[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="panel" data-mode="desktop">
+  <div class="frame" id="frame">
+    <div class="iw-app" id="app" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="iw-overlay" id="overlay" hidden>
+  <div class="ds-dialog-view iw-dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div>
+</div>
+<div class="iw-toast" id="toast" hidden><span class="material-icons" id="toastIcon">check_circle</span><span id="toastText"></span></div>
+
+<script id="opc-data" type="application/json">{"sets":[{"id":"zimnee","name":"Зимнее меню","used":"02.10.2026","author":"Юлия Тарабарова","scope":"Вся сеть","orders":2,"items":[{"n":"Латте Шампань","s":"300мл","a":"901506024815","p":239},{"n":"Капучино Пахлава","s":"300мл","a":"901506024818","p":239},{"n":"Раф Фо с креветками","s":"300мл","a":"901506024821","p":239},{"n":"Раф Кленовый пекан","s":"300мл","a":"901506024824","p":239},{"n":"Латте Шампань","s":"400мл","a":"901506024816","p":269},{"n":"Капучино Пахлава","s":"400мл","a":"901506024819","p":269},{"n":"Раф Фо с креветками","s":"400мл","a":"901506024822","p":269},{"n":"Раф Кленовый пекан","s":"400мл","a":"901506024825","p":269},{"n":"Латте Шампань","s":"600мл","a":"901506024817","p":329},{"n":"Капучино Пахлава","s":"600мл","a":"901506024820","p":329},{"n":"Раф Кленовый пекан","s":"600мл","a":"901506024826","p":329},{"n":"Раф Фо с креветками","s":"600мл","a":"901506024823","p":329},{"n":"Айс Бабл-Ти Тропический фрукт","s":"500мл","a":"901506024857","p":319},{"n":"Бабл-Ти Тропический фрукт","s":"500мл","a":"901506024855","p":219},{"n":"Айс Бабл-Ти Шоколад-карамель","s":"500мл","a":"901506024863","p":319},{"n":"Бабл-Ти Шоколад-карамель","s":"500мл","a":"901506024862","p":169},{"n":"Айс Бабл-Ти Вишня","s":"500мл","a":"901506024861","p":319},{"n":"Бабл-Ти Вишня","s":"500мл","a":"901506024860","p":189},{"n":"Черная Ходзича латте","s":"200мл","a":"901506024811","p":259},{"n":"Зеленая матча латте","s":"200мл","a":"901506024844","p":259},{"n":"Черная Ходзича латте","s":"300мл","a":"901506024812","p":239},{"n":"Зеленая матча латте","s":"300мл","a":"901506024845","p":239},{"n":"Глинтвейн","s":"300мл","a":"901506024848","p":189},{"n":"Пунш Манго-маракуйя","s":"300мл","a":"901506024851","p":219},{"n":"Черная Ходзича латте","s":"400мл","a":"901506024813","p":269},{"n":"Зеленая матча латте","s":"400мл","a":"901506024846","p":269},{"n":"Глинтвейн","s":"400мл","a":"901506024849","p":199},{"n":"Пунш Манго-маракуйя","s":"400мл","a":"901506024852","p":189},{"n":"Черная Ходзича латте","s":"600мл","a":"901506024814","p":329},{"n":"Зеленая матча латте","s":"600мл","a":"901506024847","p":329},{"n":"Глинтвейн","s":"600мл","a":"901506024850","p":209},{"n":"Пунш Манго-маракуйя","s":"600мл","a":"901506024853","p":199}]},{"id":"vesennee","name":"Весеннее меню ОРС","used":"14.03.2026","author":"Юлия Тарабарова","scope":"Вся сеть","orders":4,"items":[{"n":"Айс-Латте Бисквитный рулет","s":"400мл","a":"901506025324","p":289},{"n":"Айс-Латте Бисквитный рулет","s":"600мл","a":"901506025325","p":349},{"n":"Латте Бисквитный рулет","s":"300мл","a":"901506025320","p":239},{"n":"Латте Бисквитный рулет","s":"400мл","a":"901506025321","p":269},{"n":"Латте Бисквитный рулет","s":"600мл","a":"901506025322","p":329},{"n":"Айс-Латте Курабье-малина","s":"400мл","a":"901506025311","p":289},{"n":"Айс-Латте Курабье-малина","s":"600мл","a":"901506025312","p":349},{"n":"Латте Курабье-малина","s":"300мл","a":"901506025299","p":239},{"n":"Латте Курабье-малина","s":"400мл","a":"901506025301","p":269},{"n":"Латте Курабье-малина","s":"600мл","a":"901506025303","p":329},{"n":"Айс Кола Вишня-Кофе-Коллаген","s":"400мл","a":"901506025348","p":289},{"n":"Айс Кола Вишня-Кофе-Коллаген","s":"600мл","a":"901506025349","p":349},{"n":"Кола Вишня-Кофе-Коллаген","s":"300мл","a":"901506025346","p":189},{"n":"Кола Вишня-Кофе-Коллаген","s":"400мл","a":"901506025345","p":169},{"n":"Кола Вишня-Кофе-Коллаген","s":"600мл","a":"901506025347","p":149},{"n":"Айс Матча Кокосовая вода-Убе","s":"400мл","a":"901506025362","p":289},{"n":"Айс Матча Кокосовая вода-Убе","s":"600мл","a":"901506025363","p":349},{"n":"Матча Кокосовая вода-Убе","s":"300мл","a":"901506025352","p":189},{"n":"Матча Кокосовая вода-Убе","s":"400мл","a":"901506025353","p":149},{"n":"Матча Кокосовая вода-Убе","s":"600мл","a":"901506025354","p":169},{"n":"Тизан Лимонный пай с шиповником","s":"400мл","a":"901506025418","p":209},{"n":"Тизан Лимонный пай с шиповником","s":"600мл","a":"901506025419","p":219},{"n":"Айс Вишневый Латте","s":"400мл","a":"901506025441","p":289},{"n":"Айс Вишневый Латте","s":"600мл","a":"901506025442","p":349},{"n":"Вишневый Латте","s":"300мл","a":"901506025437","p":239},{"n":"Вишневый Латте","s":"400мл","a":"901506025438","p":269},{"n":"Вишневый Латте","s":"600мл","a":"901506025439","p":329},{"n":"Латте Ореховое удовольствие","s":"300мл","a":"901506024512","p":239},{"n":"Латте Ореховое удовольствие","s":"400мл","a":"901506025421","p":269},{"n":"Латте Ореховое удовольствие","s":"600мл","a":"901506025422","p":329},{"n":"Айс Латте Ореховое удовольствие","s":"400мл","a":"901506025424","p":289},{"n":"Айс Латте Ореховое удовольствие","s":"600мл","a":"901506025425","p":349},{"n":"Айс Раф сливочный","s":"400мл","a":"901506025403","p":289},{"n":"Айс Раф сливочный","s":"600мл","a":"901506025404","p":349},{"n":"Раф сливочный","s":"200мл","a":"901506025398","p":259},{"n":"Раф сливочный","s":"300мл","a":"901506025399","p":239},{"n":"Раф сливочный","s":"400мл","a":"901506025400","p":269},{"n":"Раф сливочный","s":"600мл","a":"901506025401","p":329},{"n":"Айс Черная Ходзича латте","s":"400мл","a":"901506025406","p":289},{"n":"Айс Черная Ходзича латте","s":"600мл","a":"901506025407","p":349},{"n":"Айс Зеленая матча латте","s":"400мл","a":"901506025409","p":289},{"n":"Айс Зеленая матча латте","s":"600мл","a":"901506025410","p":349}]},{"id":"snacks","name":"Снэки и напитки Реал","used":"21.10.2026","author":"Анна Ковалёва","scope":"78 точек","orders":15,"items":[{"n":"OnePrice вода газированная","s":"","a":"901503622","p":169},{"n":"OnePrice вода негазированная","s":"","a":"901503624","p":149},{"n":"OnePrice Чай черный","s":"500мл","a":"901506023797","p":169},{"n":"OnePrice Чай зеленый","s":"500мл","a":"901506023796","p":149},{"n":"Лаймон Фрэш","s":"330мл","a":"90150600381","p":149},{"n":"Лаймон Фрэш Манго","s":"330мл","a":"90150600382","p":169},{"n":"Лаймон Фрэш Груша","s":"330мл","a":"90150602663","p":189},{"n":"Напиток Vitamin Water Виноград","s":"500мл","a":"90150599065","p":169},{"n":"Напиток Vitamin Water Киви","s":"500мл","a":"90150599066","p":189},{"n":"WK UP Малина-мята Энергетический напиток","s":"450мл","a":"90150599063","p":189},{"n":"WK UP Шампанское Энергетический напиток","s":"450мл","a":"90150599060","p":189},{"n":"WK UP Вишня-кола Энергетический напиток","s":"450мл","a":"90150599061","p":149},{"n":"Адреналин Раш 0.25л","s":"","a":"901504528","p":189},{"n":"Батончик BOB MIX 50г в асс","s":"50г","a":"90150602363","p":219},{"n":"Печенье MindyS","s":"30г","a":"90150598168","p":159},{"n":"Батончик Mindy's 35г в асс","s":"35г","a":"90150596305","p":199},{"n":"Батончик SOJ MARSHMALLOW","s":"30г","a":"90150599754","p":209},{"n":"Батончик RAW","s":"47г","a":"90150598360","p":189},{"n":"Батончик RAW Crunch Choko микс","s":"39г","a":"90150601549","p":199},{"n":"Батончик RAW Crunch Choko микс","s":"30г","a":"90150601550","p":209},{"n":"Конфета Jump 30г в асс","s":"30г","a":"901503517","p":199},{"n":"Батончик Jump 40г в асс","s":"40г","a":"90150600882","p":209},{"n":"Киндер Буэно","s":"45г","a":"901506024608","p":189},{"n":"Киндер Макси","s":"20г","a":"901506024609","p":199},{"n":"Рафаэлло","s":"40г","a":"901506024610","p":259},{"n":"Тик Так","s":"15г","a":"901506024611","p":219},{"n":"Дирол Арбуз-Дыня","s":"","a":"901506024040","p":189},{"n":"Дирол Мята","s":"","a":"901506024039","p":219}]},{"id":"milk","name":"Молоко киоск","used":"07.10.2026","author":"Анна Ковалёва","scope":"12 киосков","orders":3,"items":[{"n":"М: Миндальное","s":"","a":"90150603404","p":60},{"n":"М: Банановое","s":"","a":"90150603401","p":70},{"n":"М: Безлактозное","s":"","a":"90150603402","p":80},{"n":"М: Кокосовое","s":"","a":"90150603403","p":90},{"n":"М:Фундучное","s":"","a":"90150603406","p":80},{"n":"М: Молоко","s":"","a":"90150603405","p":70},{"n":"М: Банановое","s":"","a":"90150603056","p":60},{"n":"М: Миндальное","s":"","a":"90150603059","p":90},{"n":"М: Молоко","s":"","a":"90150603060","p":60},{"n":"М: Безлактозное","s":"","a":"90150603057","p":70},{"n":"М: Кокосовое","s":"","a":"90150603058","p":80},{"n":"М: Фундучное","s":"","a":"90150603055","p":90},{"n":"М: Банановое","s":"","a":"90150603015","p":90},{"n":"М: Кокосовое","s":"","a":"90150603017","p":70},{"n":"М: Молоко","s":"","a":"90150603014","p":80},{"n":"М: Миндальное","s":"","a":"90150603018","p":80},{"n":"М: Безлактозное","s":"","a":"90150603019","p":90},{"n":"М: Фундучное","s":"","a":"90150603016","p":60},{"n":"М: Банановое","s":"","a":"901506024911","p":90},{"n":"М: Кокосовое","s":"","a":"901506024913","p":70},{"n":"М: Фундучное","s":"","a":"901506024916","p":60},{"n":"М: Безлактозное","s":"","a":"901506024912","p":60},{"n":"М: Миндальное","s":"","a":"901506024914","p":80},{"n":"М: Молоко","s":"","a":"901506024915","p":90},{"n":"М: Кокосовое","s":"","a":"901506023258","p":80},{"n":"М:Фундучное","s":"","a":"901506023262","p":80},{"n":"М: Миндальное","s":"","a":"901506023260","p":60},{"n":"М: Молоко","s":"","a":"901506023261","p":70},{"n":"М: Безлактозное","s":"","a":"901506023259","p":90},{"n":"М: Банановое","s":"","a":"901506023257","p":70},{"n":"М: Молоко","s":"","a":"901506025483","p":90},{"n":"М: Банановое","s":"","a":"901506025479","p":90},{"n":"М: Безлактозное","s":"","a":"901506025480","p":60},{"n":"М: Кокосовое","s":"","a":"901506025481","p":70},{"n":"М: Фундучное","s":"","a":"901506025484","p":60},{"n":"М: Миндальное","s":"","a":"901506025482","p":80},{"n":"М: Безлактозное","s":"","a":"901506025445","p":70},{"n":"М: Миндальное","s":"","a":"901506025447","p":90},{"n":"М: Банановое","s":"","a":"901506025444","p":60},{"n":"М: Фундучное","s":"","a":"901506025449","p":70},{"n":"М: Кокосовое","s":"","a":"901506025446","p":80},{"n":"М: Молоко","s":"","a":"901506025448","p":60},{"n":"М: Молоко","s":"","a":"901506025520","p":60},{"n":"М: Безлактозное","s":"","a":"901506025517","p":70},{"n":"М: Банановое","s":"","a":"901506025516","p":60},{"n":"М: Фундучное","s":"","a":"901506025521","p":70},{"n":"М: Кокосовое","s":"","a":"901506025518","p":80},{"n":"М: Миндальное","s":"","a":"901506025519","p":90},{"n":"М: Кокосовое","s":"","a":"90150603072","p":60},{"n":"М: Безлактозное","s":"","a":"90150603071","p":90}]},{"id":"mods","name":"Модификаторы для киоска","used":"07.10.2026","author":"Анна Ковалёва","scope":"12 киосков","orders":4,"items":[{"n":"М: Банановое","s":"","a":"901506023257","p":70},{"n":"М: Безлактозное","s":"","a":"901506023259","p":90},{"n":"М: Кокосовое","s":"","a":"901506023258","p":80},{"n":"М: Миндальное","s":"","a":"901506023260","p":60},{"n":"М: Молоко","s":"","a":"901506023261","p":70},{"n":"М:Фундучное","s":"","a":"901506023262","p":80},{"n":"М: Миндальное","s":"","a":"90150603384","p":60},{"n":"М: Молоко","s":"","a":"90150603386","p":80},{"n":"М: Фундучное","s":"","a":"90150603385","p":70},{"n":"М: Банановое","s":"","a":"90150603381","p":70},{"n":"М: Кокосовое","s":"","a":"90150603383","p":90},{"n":"М: Безлактозное","s":"","a":"90150603382","p":80},{"n":"М: Молоко","s":"","a":"90150603376","p":60},{"n":"М: Банановое","s":"","a":"90150603372","p":60},{"n":"М: Миндальное","s":"","a":"90150603375","p":90},{"n":"М: Кокосовое","s":"","a":"90150603374","p":80},{"n":"М: Фундучное","s":"","a":"90150603377","p":70},{"n":"М: Безлактозное","s":"","a":"90150603373","p":70},{"n":"М: Банановое","s":"","a":"901506024072","p":60},{"n":"М: Безлактозное","s":"","a":"901506024073","p":70},{"n":"М: Кокосовое","s":"","a":"901506024074","p":80},{"n":"М: Миндальное","s":"","a":"901506024075","p":90},{"n":"М: Молоко","s":"","a":"901506024076","p":60},{"n":"М: Фундучное","s":"","a":"901506024077","p":70},{"n":"М: Банановое","s":"","a":"901506024416","p":60},{"n":"М: Безлактозное","s":"","a":"901506024417","p":70},{"n":"М: Кокосовое","s":"","a":"901506024418","p":80},{"n":"М: Миндальное","s":"","a":"901506024419","p":90},{"n":"М: Молоко","s":"","a":"901506024420","p":60},{"n":"М:Фундучное","s":"","a":"901506024421","p":70},{"n":"М: Банановое","s":"","a":"901506024409","p":70},{"n":"М: Безлактозное","s":"","a":"901506024410","p":80},{"n":"М: Кокосовое","s":"","a":"901506024411","p":90},{"n":"М: Миндальное","s":"","a":"901506024412","p":60},{"n":"М: Молоко","s":"","a":"901506024413","p":70},{"n":"М:Фундучное","s":"","a":"901506024414","p":80},{"n":"М: Миндальное","s":"","a":"901506023266","p":80},{"n":"М:Фундучное","s":"","a":"901506023268","p":60},{"n":"М: Кокосовое","s":"","a":"901506023265","p":70},{"n":"М: Банановое","s":"","a":"901506023263","p":90},{"n":"М: Безлактозное","s":"","a":"901506023264","p":60},{"n":"М: Молоко","s":"","a":"901506023267","p":90},{"n":"М: Банановое","s":"","a":"901506023875","p":90},{"n":"М: Безлактозное","s":"","a":"901506023876","p":60},{"n":"М: Кокосовое","s":"","a":"901506023879","p":90},{"n":"М: Миндальное","s":"","a":"901506023881","p":70},{"n":"М: Молоко","s":"","a":"901506023883","p":90},{"n":"М:Фундучное","s":"","a":"901506023887","p":90},{"n":"М: Банановое","s":"","a":"901506024682","p":80},{"n":"М: Безлактозное","s":"","a":"901506024683","p":90},{"n":"М Сироп Шоколад","s":"","a":"901506024984","p":149},{"n":"М: Миндальное","s":"","a":"901506024902","p":80},{"n":"М: Безлактозное","s":"","a":"90150603019","p":90},{"n":"М: Банановое","s":"","a":"901506024911","p":90},{"n":"М: Молоко","s":"","a":"90150603405","p":70},{"n":"М:Фундучное","s":"","a":"901506023900","p":60},{"n":"М: Безлактозное","s":"","a":"901506023889","p":70},{"n":"М: Банановое","s":"","a":"90150603015","p":90},{"n":"М: Миндальное","s":"","a":"901506024914","p":80},{"n":"М: Миндальное","s":"","a":"90150603018","p":80},{"n":"М: Молоко Миндальное","s":"","a":"901506023920","p":60},{"n":"М: Банановое","s":"","a":"90150603401","p":70},{"n":"М: Банановое","s":"","a":"90150603070","p":80},{"n":"М: Кокосовое","s":"","a":"901506024901","p":70},{"n":"М: Безлактозное1","s":"","a":"90150593067","p":90},{"n":"М: Молоко","s":"","a":"901506023899","p":90},{"n":"М: Безлактозное","s":"","a":"901506023904","p":60},{"n":"М: Банановое","s":"","a":"901506023895","p":90},{"n":"М: Молоко","s":"","a":"90150603014","p":80},{"n":"М: Кокосовое","s":"","a":"901506024913","p":70},{"n":"М: Молоко Кокосовое","s":"","a":"901506023919","p":90},{"n":"М: Молоко","s":"","a":"901506024729","p":70},{"n":"М: Банановое","s":"","a":"901506024725","p":70},{"n":"М: Миндальное","s":"","a":"901506024728","p":60},{"n":"М: Безлактозное","s":"","a":"901506023896","p":60},{"n":"М: Безлактозное","s":"","a":"90150603394","p":80},{"n":"М Сироп Орех","s":"","a":"901506024981","p":199},{"n":"М: Банановое","s":"","a":"901506023903","p":90},{"n":"М: Молоко Фундучное","s":"","a":"901506023922","p":80},{"n":"М: Банановое","s":"","a":"90150603056","p":60},{"n":"М: Миндальное","s":"","a":"901506023891","p":90},{"n":"М: Молоко","s":"","a":"90150603060","p":60},{"n":"М: Миндальное","s":"","a":"901506023906","p":80}]},{"id":"latte","name":"Латте зимняя малина","used":"16.10.2026","author":"Юлия Тарабарова","scope":"1 точка","orders":15,"items":[{"n":"Латте Малиновый след","s":"600мл","a":"901506025212","p":329},{"n":"Латте Малиновый след","s":"500мл","a":"901506025211","p":299},{"n":"Латте Малиновый след","s":"400мл","a":"901506025210","p":269}]}],"points":["77 Шелухин В.А. - ТЦ Дискавери (ул. Дыбенко 7/1)","77 Кедяев Г.М. - ТЦ Перово Молл (ул. Перовская 61 А)","77 Авраменко Н.М. - РЭУ им. Г.В. Плеханова (Стремянный пер. 36)","77 Мирзоев А.И. - Ленинградский вокзал (Комсомольская пл. 3)","77 Кедяев Г.М. - МЦД D4 Москва-Сити (ул. Тестовская 1)","77 Шелухин В.А. - ТЦ Ангара (Чонгарский б-р 7)","77 Шелухин В.А. - ТЦ Марс (ул. Инженерная 1)","77 Кедяев Г.М. - ТЦ Звездочка (ул. Покрышкина 4)","77 Золотова Н.В. - ТЦ ЕвроПарк (Рублевское ш. 62)","77 Лаврущева Т.Л. - ДЦ Орджоникидзе 11 (ул. Орджоникидзе, д. 11 стр. 1)","77 Захаряев В.А. - ТК Садовод (МКАД, 14-й километр 30)","77 Абгарян Т.В. - ТЦ Щука (ул. Щукинская 42)","55 Платонова Э.И. - Омск ТЦ Фестиваль сити (ул. 70 лет Октября 19)","77 Куклина Е.Е. - ТЦ Фестиваль (Мичуринский пр-кт 3 к 1)","77 Ван Груп Компани - Выездная 1","77 Ван Груп Компани - Выездная 2","77 Ван Груп Компани - РАНХиГС (пр-кт Вернадского 84 с 1)","77 Капучино - ТЦ Коламбус 2 эт. (ул. Кировоградская 13 А)","77 Орлова Н.Н. - ТЦ Облака (Ореховый б-р 22 А)","77 Капур Дан. С. - ТЦ Прайм Плаза (ул. Каховка 29 А)"],"orders":[{"num":127,"status":"proveden","from":"01.11.2026","to":"","set":"Снэки и напитки Реал","points":"78 точек","items":28,"author":"Анна Ковалёва","created":"28.10.2026"},{"num":126,"status":"proveden","from":"16.10.2026","to":"31.12.2026","set":"Латте зимняя малина","points":"1 точка","items":3,"author":"Юлия Тарабарова","created":"15.10.2026"},{"num":125,"status":"draft","from":"20.10.2026","to":"","set":"Молоко киоск","points":"12 киосков","items":50,"author":"Анна Ковалёва","created":"07.10.2026"},{"num":124,"status":"proveden","from":"02.10.2026","to":"30.11.2026","set":"Зимнее меню","points":"Вся сеть","items":32,"author":"Юлия Тарабарова","created":"01.10.2026"},{"num":123,"status":"cancelled","from":"14.03.2026","to":"31.05.2026","set":"Весеннее меню ОРС","points":"Вся сеть","items":42,"author":"Юлия Тарабарова","created":"12.03.2026"}]}</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('opc-data').textContent);
+  var CATS = [
+    { id: 'base',   name: 'Базовый прайс-лист', short: 'Базовый',  markup: 0 },
+    { id: 'bar',    name: 'Бар',                short: 'Бар',      markup: 15 },
+    { id: 'yandex', name: 'Яндекс Доставка',    short: 'Яндекс',   markup: -10 }
+  ];
+  var TMETA = {
+    zimnee:   { type: 'new',   tags: ['Сезонные', 'Стандарт'],   rule: 7,  mods: [{ n: 'Сироп Шампань', p: 50 }, { n: 'Молоко овсяное', p: 60 }] },
+    vesennee: { type: 'new',   tags: ['Сезонные'],               rule: 7,  mods: [{ n: 'Сироп Лаванда', p: 50 }] },
+    snacks:   { type: 'price', tags: ['Стандарт'],               rule: 5,  mods: [] },
+    milk:     { type: 'price', tags: ['Киоск'],                  rule: 10, mods: [{ n: 'Молоко безлактозное', p: 70 }] },
+    mods:     { type: 'new',   tags: ['Киоск', 'Модификаторы'],  rule: 0,  mods: [] },
+    latte:    { type: 'new',   tags: ['Новинка'],                rule: 7,  mods: [{ n: 'Малиновый сироп', p: 50 }] }
+  };
+  var TYPE_LABEL = { new: 'Новинки', price: 'Цены' };
+  var STATUS = {
+    draft:     { label: 'Черновик',  cls: 'neutral' },
+    proveden:  { label: 'Проведён',  cls: 'positive' },
+    cancelled: { label: 'Отменён',   cls: 'negative' }
+  };
+
+  var S = {
+    view: 'orders',       // orders | order | sets
+    tab: 'list',          // list | sets   (view=orders)   info | stores | prices (view=order)
+    q: '',
+    setsQ: '',
+    setsType: 'all',
+    loading: false,
+    emptySets: false,
+    serverError: false,
+    errors: [],
+    dialog: null,         // new | pick | stores | calc | save-set
+    newMode: 'set',
+    pickId: null,
+    pickQ: '',
+    storesQ: '',
+    storesDraft: [],
+    calc: { cat: 'bar', type: 'pct', value: '10', round10: false },
+    saveName: '',
+    saveWithPrices: true,
+    sets: JSON.parse(JSON.stringify(DATA.sets)),
+    orders: JSON.parse(JSON.stringify(DATA.orders)),
+    points: DATA.points.slice(),
+    storeSets: [],
+    storeSetName: '',
+    draft: null
+  };
+
+  S.storeSets = [
+    { id: 'ss-msk', name: 'Кофейни Москва', ids: presetPoints('msk') },
+    { id: 'ss-kiosk', name: 'Киоски', ids: presetPoints('kiosk') }
+  ];
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function money(n) { return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function maskDate(v) {
+    var d = String(v).replace(/\D/g, '').slice(0, 8), out = d.slice(0, 2);
+    if (d.length > 2) out += '.' + d.slice(2, 4);
+    if (d.length > 4) out += '.' + d.slice(4, 8);
+    return out;
+  }
+  function fmtDate(v) {
+    if (!v) return '';
+    var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : v;
+  }
+  function toISO(v) {
+    if (!v) return '';
+    var m = String(v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    return m ? m[3] + '-' + m[2] + '-' + m[1] : v;
+  }
+  function int(n) { return Number(n).toLocaleString('ru-RU'); }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+  function posLabel(n) { return n + ' ' + plural(n, 'позиция', 'позиции', 'позиций'); }
+  function pointShort(p) {
+    var m = p.match(/^(?:Х\s)?\d{1,3}\s+(.+)$/);
+    return m ? m[1] : p;
+  }
+  function findSet(id) { for (var i = 0; i < S.sets.length; i++) if (S.sets[i].id === id) return S.sets[i]; return null; }
+  function presetPoints(kind) {
+    if (kind === 'all') return S.points.slice();
+    if (kind === 'kiosk') return S.points.filter(function (x) { return x.indexOf('Ван Груп') >= 0; });
+    return S.points.filter(function (x) { return x.indexOf('77 ') === 0; }).slice(0, 12);
+  }
+  function findStoreSet(id) { for (var i = 0; i < S.storeSets.length; i++) if (S.storeSets[i].id === id) return S.storeSets[i]; return null; }
+
+  /* ── Цены ─────────────────────────────────────────────────────────────── */
+  function round1(v) { return Math.round(v); }
+  function oldPrice(it, cat) {
+    var c = catById(cat);
+    return round1(it.p * (1 + c.markup / 100));
+  }
+  function key(it, cat) { return it.a + ':' + cat; }
+  function priceOf(it, cat) {
+    if (!S.draft) return oldPrice(it, cat);
+    var k = key(it, cat);
+    if (k in S.draft.prices) return S.draft.prices[k];
+    var base = oldPrice(it, cat);
+    if (S.draft.mode === 'rule' && S.draft.rule) return round1(base * (1 + S.draft.rule / 100));
+    return base;
+  }
+  function ruleOf(it, cat) {
+    return round1(oldPrice(it, cat) * (1 + (S.draft && S.draft.rule ? S.draft.rule : 0) / 100));
+  }
+  function isManual(it, cat) { return !!(S.draft && S.draft.manual[key(it, cat)]); }
+  function catById(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return CATS[0]; }
+  function selectedCount() {
+    if (!S.draft) return 0;
+    return Object.keys(S.draft.sel).filter(function (k) { return S.draft.sel[k]; }).length;
+  }
+  function manualCount() {
+    if (!S.draft) return 0;
+    var arts = {};
+    Object.keys(S.draft.manual).forEach(function (k) { arts[k.split(':')[0]] = 1; });
+    return Object.keys(arts).length;
+  }
+
+  /* ── Черновик приказа ─────────────────────────────────────────────────── */
+  function tomorrow() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
+  function makeDraft(set) {
+    var meta = set && TMETA[set.id] ? TMETA[set.id] : { type: 'new', tags: [], rule: 0, mods: [] };
+    return {
+      num: 128,
+      status: 'draft',
+      from: tomorrow(), to: '',
+      comment: set ? 'Состав из шаблона «' + set.name + '»' : '',
+      setId: set ? set.id : null,
+      setName: set ? set.name : null,
+      items: set ? set.items.map(function (it) { return { n: it.n, s: it.s, a: it.a, p: it.p }; }) : [],
+      points: [],
+      pointsLabel: '',
+      mode: 'fixed',
+      rule: meta.rule || 0,
+      tags: meta.tags.slice(),
+      type: meta.type,
+      mods: meta.mods.map(function (m) { return { n: m.n, p: m.p }; }),
+      sel: {}, prices: {}, manual: {}
+    };
+  }
+  function openOrder(set) {
+    S.draft = makeDraft(set);
+    S.view = 'order';
+    S.tab = 'info';
+    S.errors = [];
+    S.serverError = false;
+    render();
+  }
+  function openExisting(o) {
+    var set = null;
+    for (var i = 0; i < S.sets.length; i++) if (S.sets[i].name === o.set) set = S.sets[i];
+    S.draft = makeDraft(set);
+    S.draft.num = o.num;
+    S.draft.status = o.status;
+    S.draft.from = toISO(o.from);
+    S.draft.to = toISO(o.to || '');
+    S.draft.pointsLabel = o.points;
+    S.draft.points = set ? S.points.slice(0, Math.min(6, S.points.length)) : [];
+    if (set && set.items && set.items.length !== o.items) S.draft.items = S.draft.items.slice(0, o.items);
+    S.view = 'order'; S.tab = 'info'; S.errors = []; S.serverError = false;
+    render();
+  }
+
+  /* ── Рендер ───────────────────────────────────────────────────────────── */
+  function render() {
+    var app = $('#app');
+    if (S.view === 'orders') app.innerHTML = renderOrders();
+    else if (S.view === 'sets') app.innerHTML = renderSets();
+    else app.innerHTML = renderOrder();
+    renderDialog();
+    afterRender();
+  }
+
+  function tabsHTML(items, active, act) {
+    return '<div class="iw-tabs" role="tablist">' + items.map(function (t) {
+      return '<button class="ds-tab' + (t.id === active ? ' ds-tab--active' : '') + '" role="tab" aria-selected="' + (t.id === active) + '" data-act="' + act + '" data-id="' + t.id + '">' + t.label + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function searchHTML(act, value, ph) {
+    return '<div class="iw-search"><span class="ds-search ds-search--s">' +
+      '<span class="ds-search__icon"><span class="material-icons">search</span></span>' +
+      '<span class="ds-search__label"><input type="text" placeholder="' + esc(ph || 'Поиск') + '" value="' + esc(value) + '" data-inp="' + act + '"></span>' +
+      '</span></div>';
+  }
+
+  function statusHTML(st) {
+    var s = STATUS[st] || STATUS.draft;
+    return '<span class="ds-status ds-status--' + s.cls + ' ds-status--text"><span class="ds-status__label">' + s.label + '</span></span>';
+  }
+
+  function renderOrders() {
+    var tab = S.tab === 'sets' ? 'sets' : 'list';
+    var head = '<div class="iw-head"><div class="iw-head__row">' +
+      '<h1 class="iw-title">Приказы об изменении прейскуранта</h1>' +
+      '<div class="iw-head__actions">' + searchHTML('q', S.q, 'Номер, шаблон, автор') +
+      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Создать приказ</span></button>' +
+      '</div></div>' +
+      tabsHTML([{ id: 'list', label: 'Приказы' }, { id: 'sets', label: 'Шаблоны' }], tab, 'tab-orders') +
+      '</div>';
+    var body = tab === 'sets' ? bodySets() : bodyOrders();
+    return '<div class="iw-app" style="display:contents">' + head + body + '</div>';
+  }
+
+  function bodyOrders() {
+    if (S.loading) {
+      var sk = '';
+      for (var i = 0; i < 6; i++) sk += '<div class="iw-skel">' + Array(8).join().split(',').map(function () { return '<span class="iw-skel__bar"></span>'; }).join('') + '</div>';
+      return '<div class="iw-main"><div class="iw-toolbar"><span class="iw-hint">Загрузка приказов…</span></div><div class="iw-tbl">' + sk + '</div></div>';
+    }
+    var rows = S.orders.filter(function (o) {
+      if (!S.q) return true;
+      var hay = (o.num + ' ' + o.set + ' ' + o.author + ' ' + o.points).toLowerCase();
+      return hay.indexOf(S.q.toLowerCase()) >= 0;
+    });
+    var banners = '';
+    if (S.errors.length) banners = '<div class="iw-banners">' + S.errors.map(function (e) {
+      return '<div class="ds-banner ds-banner--negative ds-banner--horizontal"><span class="ds-banner__text">' + esc(e) + '</span></div>';
+    }).join('') + '</div>';
+
+    var table = '<div class="iw-tbl iw-tbl--orders"><div class="iw-tbl__head">' +
+      ['№', 'Дата начала', 'Дата окончания', 'Набор', 'Рестораны', 'Позиций', 'Статус', 'Автор'].map(function (h, i) {
+        return '<div class="ds-table-header-cell"' + (i === 5 ? ' style="justify-content:flex-end"' : '') + '>' + h + '</div>';
+      }).join('') + '</div>' +
+      rows.map(function (o) {
+        return '<div class="iw-row iw-row--click" data-act="open-order" data-num="' + o.num + '">' +
+          '<div class="iw-cell iw-cell--num">' + o.num + '</div>' +
+          '<div class="iw-cell iw-cell--nowrap">' + o.from + '</div>' +
+          '<div class="iw-cell iw-cell--nowrap iw-cell--muted">' + (o.to || '—') + '</div>' +
+          '<div class="iw-cell iw-cell--nowrap">' + esc(o.set) + '</div>' +
+          '<div class="iw-cell iw-cell--nowrap iw-cell--muted">' + esc(o.points) + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + o.items + '</div>' +
+          '<div class="iw-cell">' + statusHTML(o.status) + '</div>' +
+          '<div class="iw-cell iw-cell--nowrap iw-cell--muted">' + esc(o.author) + '</div>' +
+          '</div>';
+      }).join('') + '</div>';
+
+    if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">receipt_long</span><h3>Приказов нет</h3><p>Измените поиск или создайте приказ из набора позиций.</p></div>';
+
+    return '<div class="iw-main">' + banners +
+      '<div class="iw-toolbar"><span class="iw-hint">Приказ задаёт цены на дату начала. Состав берётся из набора, рестораны выбираются в приказе.</span>' +
+      '<span class="iw-toolbar__right"><span class="iw-hint">Найдено: ' + rows.length + '</span></span></div>' +
+      table +
+      '</div>' +
+      '<div class="iw-foot" style="border:0"><span class="iw-foot__stat">Всего приказов: <b>' + S.orders.length + '</b></span><span class="iw-foot__stat">Черновиков: <b>' + S.orders.filter(function (o) { return o.status === 'draft'; }).length + '</b></span></div>';
+  }
+
+  function chipsRow() {
+    var opts = [
+      { id: 'all', label: 'Все' },
+      { id: 'price', label: 'Изменение цен' },
+      { id: 'new', label: 'Новинки' }
+    ];
+    return '<div class="iw-row-chips" style="margin:8px 0 12px">' + opts.map(function (o) {
+      var on = S.setsType === o.id;
+      return '<button class="ds-btn ds-btn--s ' + (on ? 'ds-btn--accent ds-btn--filled' : 'ds-btn--neutral ds-btn--outlined') + '" data-act="sets-type" data-id="' + o.id + '"><span class="ds-btn__label">' + o.label + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  function setTags(s) {
+    var m = TMETA[s.id];
+    if (!m || !m.tags.length) return '';
+    return m.tags.map(function (t) {
+      return '<span class="ds-chips ds-chips--outlined" style="margin-left:6px"><span class="ds-chips__chip-container"><span class="ds-chips__chip-text">' + esc(t) + '</span></span></span>';
+    }).join('');
+  }
+
+  function bodySets() {
+    if (S.emptySets) {
+      return '<div class="iw-main"><div class="iw-empty"><span class="material-icons">inventory_2</span>' +
+        '<h3>Шаблонов пока нет</h3><p>Шаблон — это состав позиций, модификаторы и цены без дат и ресторанов. Откройте приказ, вкладку «Цены», и нажмите «Сохранить как шаблон».</p>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="go-orders"><span class="ds-btn__label">К приказам</span></button></div></div>';
+    }
+    var rows = S.sets.filter(function (s) {
+      var m = TMETA[s.id] || { type: 'new' };
+      if (S.setsType !== 'all' && m.type !== S.setsType) return false;
+      if (!S.setsQ) return true;
+      var hay = (s.name + ' ' + (m.tags || []).join(' ')).toLowerCase();
+      return hay.indexOf(S.setsQ.toLowerCase()) >= 0;
+    });
+    var table = '<div class="iw-tbl iw-tbl--sets"><div class="iw-tbl__head">' +
+      ['Шаблон', 'Тип', 'Позиций', 'Модиф.', 'Применён', 'Последнее', 'Автор', ''].map(function (h, i) {
+        return '<div class="ds-table-header-cell"' + (i === 2 || i === 3 ? ' style="justify-content:flex-end"' : '') + '>' + h + '</div>';
+      }).join('') + '</div>' +
+      rows.map(function (s) {
+        var m = TMETA[s.id] || { type: 'new', mods: [] };
+        return '<div class="iw-row" data-act="open-set" data-id="' + s.id + '">' +
+          '<div class="iw-cell" title="' + esc(s.name + (setTags(s) ? ' · ' + ((TMETA[s.id] || {}).tags || []).join(', ') : '')) + '"><span class="iw-link">' + esc(s.name) + '</span></div>' +
+          '<div class="iw-cell iw-cell--muted">' + (TYPE_LABEL[m.type] || 'Новинки') + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + s.items.length + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + (m.mods ? m.mods.length : 0) + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + (s.orders || 1) + ' раз</div>' +
+          '<div class="iw-cell iw-cell--muted">' + esc(s.used) + '</div>' +
+          '<div class="iw-cell iw-cell--muted iw-cell--nowrap">' + esc(s.author) + '</div>' +
+          '<div class="iw-cell" style="justify-content:flex-end"><button class="ds-btn ds-btn--s ds-btn--accent ds-btn--outlined" data-act="from-set" data-id="' + s.id + '"><span class="ds-btn__label">Создать приказ</span></button></div>' +
+          '</div>';
+      }).join('') + '</div>';
+    if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">search_off</span><h3>Ничего не найдено</h3><p>Измените фильтр или название шаблона.</p></div>';
+    return '<div class="iw-main"><div class="iw-toolbar">' +
+      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, модификаторы и цены. Даты и рестораны задаются при применении. Всего шаблонов: <b>' + S.sets.length + '</b>.</span>' +
+      '<span class="iw-toolbar__right">' + searchHTML('setsQ', S.setsQ, 'Название или метка') + '</span></div>' +
+      chipsRow() + table + '</div>';
+  }
+
+  function renderSets() {
+    S.tab = 'sets';
+    return renderOrders();
+  }
+
+  function renderOrder() {
+    var d = S.draft;
+    var st = STATUS[d.status] || STATUS.draft;
+    var head = '<div class="iw-head"><div class="iw-head__row">' +
+      '<h1 class="iw-title">Приказ об изменении прейскуранта <span class="iw-title__num">№ ' + d.num + '</span></h1>' +
+      '<span class="ds-status ds-status--' + st.cls + ' ds-status--filled" style="margin-left:8px"><span class="ds-status__label">' + st.label + '</span></span>' +
+      '<div class="iw-head__actions">' + (S.tab === 'prices' ? searchHTML('noop', '', 'Поиск по позициям') : '') +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-draft"><span class="ds-btn__label">Сохранить</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--positive ds-btn--filled" data-act="prove"><span class="ds-btn__label">Провести</span></button>' +
+      '</div></div>' +
+      tabsHTML([
+        { id: 'info', label: 'Основная информация' },
+        { id: 'stores', label: 'Рестораны' },
+        { id: 'prices', label: 'Цены' }
+      ], S.tab, 'tab-order') + '</div>';
+    var body = S.tab === 'info' ? bodyInfo() : (S.tab === 'stores' ? bodyStores() : bodyPrices());
+    return '<div class="iw-app" style="display:contents">' + head + body + '</div>';
+  }
+
+  function bannersHTML() {
+    var out = '';
+    if (S.errors.length) {
+      out += S.errors.map(function (e) {
+        return '<div class="ds-banner ds-banner--negative ds-banner--horizontal"><span class="ds-banner__text">' + esc(e) + '</span></div>';
+      }).join('');
+    }
+    if (S.serverError) {
+      out += '<div class="ds-banner ds-banner--negative ds-banner--horizontal"><span class="ds-banner__text">Не удалось сохранить приказ: сервис прейскурантов не отвечает.</span>' +
+        '<span class="ds-banner__buttons"><span class="ds-btn-group ds-btn-group--horizontal"><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--filled" data-act="retry"><span class="ds-btn__label">Повторить</span></button></span></span></div>';
+    }
+    return out ? '<div class="iw-banners">' + out + '</div>' : '';
+  }
+
+  function bodyInfo() {
+    var d = S.draft;
+    return '<div class="iw-main">' + bannersHTML() +
+      '<div class="iw-card">' +
+      '<h2 class="iw-card__title">Параметры приказа</h2>' +
+      '<p class="iw-hint" style="margin:0 0 16px">Из шаблона переносятся состав, модификаторы и цены. Даты и рестораны задаются в приказе — так приказ нельзя провести на чужие точки по ошибке. Дата начала по умолчанию — следующий день.</p>' +
+      '<div class="iw-form">' +
+      '<div class="iw-field"><label class="iw-label" for="from">Дата начала</label><input class="iw-input" id="from" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.from) + '" data-inp="from"></div>' +
+      '<div class="iw-field"><label class="iw-label" for="to">Дата окончания</label><input class="iw-input" id="to" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.to) + '" data-inp="to"><span class="iw-support">Можно не заполнять</span></div>' +
+      '<div class="iw-field"><label class="iw-label" for="setname">Шаблон</label><input class="iw-input" id="setname" type="text" value="' + esc(d.setName || 'Без шаблона') + '" readonly><span class="iw-support">' + (d.items.length ? posLabel(d.items.length) : 'Состав пуст') + (d.mods && d.mods.length ? ' · ' + d.mods.length + ' ' + plural(d.mods.length, 'модификатор', 'модификатора', 'модификаторов') : '') + '</span></div>' +
+      '<div class="iw-field iw-field--wide"><label class="iw-label" for="comment">Комментарий</label><input class="iw-input" id="comment" type="text" value="' + esc(d.comment) + '" data-inp="comment"><span class="iw-support">Виден в списке приказов и в истории прейскуранта</span></div>' +
+      '</div></div>' +
+      '<div class="iw-card"><h2 class="iw-card__title">Что изменится</h2>' +
+      '<p class="iw-hint" style="margin:0">Позиций: <b>' + d.items.length + '</b>. Ресторанов: <b>' + (d.points.length || 0) + '</b>. ' +
+      (d.points.length ? '' : '<span class="iw-error">Рестораны не выбраны — приказ нельзя провести.</span>') + '</p></div>' +
+      '</div>' + footerHTML('info');
+  }
+
+  function savedSetsHTML() {
+    if (!S.storeSets.length) return '';
+    var chipsets = S.storeSets.map(function (ss) {
+      return '<span class="ds-chips ds-chips--outlined"><span class="ds-chips__chip-container" data-act="apply-store-set" data-id="' + esc(ss.id) + '" title="Применить набор"><span class="ds-chips__chip-text">' + esc(ss.name) + ' · ' + ss.ids.length + '</span></span>' +
+        '<span class="ds-chips__close" data-act="del-store-set" data-id="' + esc(ss.id) + '" title="Удалить набор"><span class="ds-chips__icon"><span class="material-icons" style="font-size:16px">close</span></span></span></span>';
+    }).join('');
+    return '<div class="iw-row-chips" style="margin-bottom:8px"><span class="iw-hint" style="margin-right:4px">Мои наборы:</span>' + chipsets + '</div>';
+  }
+
+  function bodyStores() {
+    var d = S.draft;
+    var chips = d.points.length ? d.points.map(function (p) {
+      return '<span class="ds-chips ds-chips--outlined" title="' + esc(p) + '"><span class="ds-chips__chip-container"><span class="ds-chips__chip-text">' + esc(pointShort(p)) + '</span></span>' +
+        '<span class="ds-chips__close" data-act="unpoint" data-p="' + esc(p) + '"><span class="ds-chips__icon"><span class="material-icons" style="font-size:16px">close</span></span></span></span>';
+    }).join('') : '<span class="iw-hint">Ни один ресторан не выбран.</span>';
+
+    return '<div class="iw-main">' + bannersHTML() +
+      '<div class="iw-card"><h2 class="iw-card__title">Рестораны приказа</h2>' +
+      '<p class="iw-hint" style="margin:0 0 12px">Набор точек запоминает выбор и применяется в следующих приказах. В набор попадают только рестораны.</p>' +
+      '<div class="iw-presets">' +
+      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="all"><span class="ds-btn__label">Вся сеть (' + S.points.length + ')</span></button>' +
+      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="kiosk"><span class="ds-btn__label">Киоски (3)</span></button>' +
+      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="msk"><span class="ds-btn__label">Москва (12)</span></button>' +
+      '<button class="ds-btn ds-btn--s ds-btn--accent ds-btn--filled" data-act="pick-stores"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
+      '</div>' +
+      savedSetsHTML() +
+      '<div class="iw-row-chips">' + chips + '</div></div>' +
+      '<div class="iw-card"><h2 class="iw-card__title">Набор точек</h2>' +
+      '<p class="iw-hint" style="margin:0 0 12px">Сохраните текущий выбор под именем — набор появится в списке выше и его можно применить к следующему приказу. В набор попадают только рестораны. Сохранено наборов: <b>' + S.storeSets.length + '</b>.</p>' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-points"' + (d.points.length ? '' : ' disabled') + '><span class="ds-btn__icon"><span class="material-icons">bookmark_add</span></span><span class="ds-btn__label">Сохранить набор точек</span></button></div>' +
+      '</div>' + footerHTML('stores');
+  }
+
+  function bodyPrices() {
+    var d = S.draft;
+    if (!d.items.length) {
+      return '<div class="iw-main">' + bannersHTML() + '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В приказе нет позиций</h3><p>Добавьте позиции из категории или создайте приказ из шаблона.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-items"><span class="ds-btn__label">Добавить из шаблона</span></button></div></div>' + footerHTML('prices');
+    }
+    var head = '<div class="iw-tbl__head">' +
+      '<div class="iw-group-cell" style="grid-column:1 / span 5"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
+      CATS.map(function (c) {
+        return '<div class="iw-cat" style="border-bottom:0">' + c.name + '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span></div>';
+      }).join('') + '</div>' +
+      '<div class="iw-tbl__head" style="border-top:1px solid var(--ds-color-stroke-default)">' +
+      '<div class="ds-table-header-cell"></div><div class="ds-table-header-cell">№</div><div class="ds-table-header-cell">Наименование</div><div class="ds-table-header-cell">Размер</div><div class="ds-table-header-cell">Артикул</div>' +
+      CATS.map(function () { return '<div class="ds-table-header-cell" style="justify-content:flex-end">Базовая цена</div>'; }).join('') +
+      '</div>';
+
+    var rows = d.items.map(function (it, i) {
+      var cells = CATS.map(function (c) {
+        var k = key(it, c.id);
+        return '<div class="iw-cell iw-price' + (isManual(it, c.id) ? ' iw-price--manual' : '') + '"><input type="text" inputmode="decimal" value="' + priceOf(it, c.id) + '" data-inp="price" data-k="' + esc(k) + '" aria-label="' + esc(c.name) + ' · базовая цена"></div>';
+      }).join('');
+      return '<div class="iw-row">' +
+        '<div class="iw-cell iw-cell--center"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" data-inp="sel" data-k="' + i + '"' + (d.sel[i] ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label></div>' +
+        '<div class="iw-cell iw-cell--num">' + (i + 1) + '</div>' +
+        '<div class="iw-cell iw-cell--nowrap" title="' + esc(it.n) + '">' + esc(it.n) + '</div>' +
+        '<div class="iw-cell iw-cell--muted">' + esc(it.s || '—') + '</div>' +
+        '<div class="iw-cell iw-cell--muted">' + esc(it.a) + '</div>' + cells + '</div>';
+    }).join('');
+
+    var modePanel = '<div class="iw-card" style="padding:12px 16px;margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<span class="iw-label" style="margin:0">Цены шаблона</span>' +
+      '<span class="iw-hint" style="margin:0">В шаблоне хранятся числа. Если цены в сети изменятся до запуска, приказ поставит значения из шаблона.</span>' +
+      '</div></div>';
+    var modsBlock = '';
+    if (d.mods && d.mods.length) {
+      modsBlock = '<div class="iw-card" style="margin-top:12px"><h2 class="iw-card__title">Модификаторы</h2>' +
+        '<p class="iw-hint" style="margin:0 0 8px">Добавляются отдельными позициями приказа, как в приказах iikoWeb: при добавлении напитка с модификаторами открывается выбор.</p>' +
+        d.mods.map(function (m, i) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--ds-color-stroke-default)">' +
+            '<span>' + esc(m.n) + ' <span class="iw-hint" style="margin:0 0 0 6px">модификатор</span></span>' +
+            '<input class="iw-input" style="width:110px;text-align:right" type="text" inputmode="decimal" value="' + m.p + '" data-inp="mod-price" data-k="' + i + '" aria-label="Цена модификатора ' + esc(m.n) + '">' +
+            '</div>';
+        }).join('') + '</div>';
+    }
+    return '<div class="iw-main">' + bannersHTML() + modePanel +
+      '<div class="iw-toolbar"><span class="iw-hint">Базовая цена — та, что уйдёт в прейскурант точки. Пересчитайте по наценке или измените вручную: изменение пометит ячейку.</span>' +
+      '<span class="iw-toolbar__right">' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-items"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Добавить позиции</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-set"><span class="ds-btn__icon"><span class="material-icons">bookmark_add</span></span><span class="ds-btn__label">Сохранить как шаблон</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="calc"' + (selectedCount() ? '' : ' disabled') + '><span class="ds-btn__icon"><span class="material-icons">tune</span></span><span class="ds-btn__label">Редактирование цен</span></button>' +
+      '</span></div>' +
+      '<div class="iw-tbl iw-tbl--prices">' + head + rows + '</div>' + modsBlock + '</div>' + footerHTML('prices');
+  }
+
+  function footerHTML() {
+    var d = S.draft;
+    var n = d.items.length, sel = selectedCount(), man = manualCount();
+    return '<div class="iw-foot">' +
+      '<span class="iw-foot__stat">Позиций: <b>' + n + '</b></span>' +
+      '<span class="iw-foot__stat">Выбрано: <b>' + sel + '</b></span>' +
+      '<span class="iw-foot__stat">Модификаторов: <b>' + ((d.mods && d.mods.length) || 0) + '</b></span>' +
+      '<span class="iw-foot__stat">Изменено вручную: <b>' + man + '</b></span>' +
+      '<span class="iw-foot__stat">Ресторанов: <b>' + d.points.length + '</b></span>' +
+      '<span class="iw-foot__actions">' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="cancel"><span class="ds-btn__label">Отмена</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--filled" data-act="save-draft"><span class="ds-btn__label">Сохранить</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--positive ds-btn--filled" data-act="prove"><span class="ds-btn__label">Провести</span></button>' +
+      '</span></div>';
+  }
+
+  /* ── Диалоги ──────────────────────────────────────────────────────────── */
+  function renderDialog() {
+    var ov = $('#overlay'), dlg = $('#dialog');
+    if (!S.dialog) { ov.hidden = true; dlg.innerHTML = ''; return; }
+    ov.hidden = false;
+    dlg.className = 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' ? ' iw-dialog--wide' : '');
+    if (S.dialog === 'new') dlg.innerHTML = dialogNew();
+    else if (S.dialog === 'pick') dlg.innerHTML = dialogPick();
+    else if (S.dialog === 'stores') dlg.innerHTML = dialogStores();
+    else if (S.dialog === 'calc') dlg.innerHTML = dialogCalc();
+    else if (S.dialog === 'save-set') dlg.innerHTML = dialogSaveSet();
+    else if (S.dialog === 'save-points') dlg.innerHTML = dialogSavePoints();
+    else if (S.dialog === 'intersect') dlg.innerHTML = dialogIntersect();
+  }
+  function dlgHead(title, desc) {
+    return '<div class="ds-dialog-header iw-dlg-head">' +
+      '<div class="iw-dlg-head__text"><span class="iw-dlg-title" id="dlgTitle">' + esc(title) + '</span>' +
+      (desc ? '<span class="iw-dlg-desc">' + esc(desc) + '</span>' : '') + '</div>' +
+      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text iw-dlg-close" type="button" aria-label="Закрыть" data-act="close-dialog"><span class="ds-btn__icon"><span class="material-icons">close</span></span></button></div>';
+  }
+  function dlgFoot(buttons) {
+    return '<div class="iw-dialog__foot">' + buttons + '</div>';
+  }
+
+  function dialogNew() {
+    var opts = [
+      { id: 'set', title: 'Из шаблона', desc: 'Состав, модификаторы и цены из шаблона. Даты и рестораны — заново, дата начала подставится на следующий день.' },
+      { id: 'copy', title: 'Копия приказа', desc: 'Состав прошлого приказа. Рестораны и даты не копируются.' },
+      { id: 'empty', title: 'Пустой приказ', desc: 'Позиции добавляются из категории или вручную.' }
+    ];
+    return dlgHead('Новый приказ', 'Как соберём состав приказа') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      opts.map(function (o) {
+        return '<label class="iw-choice' + (S.newMode === o.id ? ' iw-choice--on' : '') + '" data-act="new-mode" data-id="' + o.id + '">' +
+          '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="newmode"' + (S.newMode === o.id ? ' checked' : '') + '><span class="ds-radio__box"></span></span>' +
+          '<span class="iw-choice__text"><span class="iw-choice__title">' + o.title + '</span><span class="iw-choice__desc">' + o.desc + '</span></span></label>';
+      }).join('') + '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new-next"><span class="ds-btn__label">' + (S.newMode === 'set' ? 'Выбрать шаблон' : 'Создать') + '</span></button>');
+  }
+
+  function dialogPick() {
+    var rows = S.sets.filter(function (s) {
+      return !S.pickQ || s.name.toLowerCase().indexOf(S.pickQ.toLowerCase()) >= 0;
+    });
+    var append = S.pickMode === 'append';
+    return dlgHead(append ? 'Добавить позиции из шаблона' : 'Выбрать шаблон', append ? 'Состав и модификаторы добавятся к позициям приказа' : 'Шаблоны OnePriceCoffee: состав, модификаторы и цены') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label"><input type="text" placeholder="Название шаблона или метка" value="' + esc(S.pickQ) + '" data-inp="pickQ"></span></span></div>' +
+      '<div class="iw-pick-list">' + (rows.length ? rows.map(function (s) {
+        return '<div class="iw-pick-row' + (S.pickId === s.id ? ' iw-pick-row--on' : '') + '" data-act="pick-set" data-id="' + s.id + '">' +
+          '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="set" ' + (S.pickId === s.id ? 'checked' : '') + '><span class="ds-radio__box"></span></span>' +
+          '<span class="iw-pick-row__main"><span class="iw-pick-row__name">' + esc(s.name) + '</span>' +
+          '<span class="iw-pick-row__meta">' + esc(s.scope) + ' · последнее использование ' + esc(s.used) + ' · ' + esc(s.author) + '</span></span>' +
+          '<span class="iw-pick-count">' + posLabel(s.items.length) + '</span></div>';
+      }).join('') : '<div class="iw-empty" style="min-height:160px"><span class="material-icons">search_off</span><p>Шаблон не найден</p></div>') + '</div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="pick-apply"' + (S.pickId ? '' : ' disabled') + '><span class="ds-btn__label">' + (append ? 'Добавить' : 'Создать приказ') + '</span></button>');
+  }
+
+  function dialogStores() {
+    var list = S.points.filter(function (p) {
+      return !S.storesQ || p.toLowerCase().indexOf(S.storesQ.toLowerCase()) >= 0;
+    });
+    var chosen = S.storesDraft.length;
+    var allOn = list.length > 0 && list.every(function (p) { return S.storesDraft.indexOf(p) >= 0; });
+    return dlgHead('Выбрать рестораны', 'Точки сети OnePriceCoffee') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label"><input type="text" placeholder="Название или адрес" value="' + esc(S.storesQ) + '" data-inp="storesQ"></span></span></div>' +
+      '<label class="iw-pick-row" style="border-bottom:1px solid var(--ds-color-stroke-default)"><span class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="storesAll"' + (allOn ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+      '<span class="iw-pick-row__main"><span class="iw-pick-row__name">Выбрать все</span><span class="iw-pick-row__meta">В списке: ' + list.length + '</span></span></label>' +
+      '<div class="iw-pick-list" style="max-height:360px">' + list.map(function (p) {
+        var on = S.storesDraft.indexOf(p) >= 0;
+        var kind = /Ван Груп|киоск/i.test(p) ? 'Киоск' : 'Кофейня';
+        var code = (p.match(/^\d+/) || ['—'])[0];
+        return '<label class="iw-pick-row' + (on ? ' iw-pick-row--on' : '') + '" data-act="store-toggle" data-p="' + esc(p) + '">' +
+          '<span class="ds-checkbox" style="margin-top:2px"><input class="ds-checkbox__input" type="checkbox" ' + (on ? 'checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+          '<span class="iw-pick-row__main"><span class="iw-pick-row__name">' + esc(p.replace(/^\d+\s+/, '')) + '</span><span class="iw-pick-row__meta">Код ' + esc(code) + ' · ' + kind + '</span></span></label>';
+      }).join('') + '</div>' +
+      '</div></div>' +
+      dlgFoot('<span class="iw-hint" style="margin-right:auto">Выбрано: <b>' + chosen + '</b></span>' +
+        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="stores-apply"><span class="ds-btn__label">Применить</span></button>');
+  }
+
+  function dialogCalc() {
+    var c = S.calc;
+    var sel = selectedCount();
+    var probe = S.draft.items[0];
+    var oldV = probe ? priceOf(probe, c.cat) : 0;
+    var newV = c.type === 'pct' ? round1(oldV * (1 + (parseFloat(String(c.value).replace(',', '.')) || 0) / 100)) : round1(oldV + (parseFloat(String(c.value).replace(',', '.')) || 0));
+    if (c.round10) newV = Math.round(newV / 10) * 10;
+    return dlgHead('Редактирование цен', 'Применяется к отмеченным позициям: ' + sel) +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-field"><label class="iw-label" for="calcCat">Ценовая категория</label>' +
+      '<select class="iw-select" id="calcCat" data-inp="calc-cat">' + CATS.map(function (x) {
+        return '<option value="' + x.id + '"' + (x.id === c.cat ? ' selected' : '') + '>' + x.name + ' · ' + (x.markup > 0 ? '+' : '') + x.markup + '%</option>';
+      }).join('') + '</select></div>' +
+      '<div class="iw-field"><label class="iw-label">Как считаем</label>' +
+      '<div class="ds-btn-group ds-btn-group--horizontal" style="margin-top:2px">' +
+      '<button class="ds-btn ds-btn--s ' + (c.type === 'pct' ? 'ds-btn--accent ds-btn--filled' : 'ds-btn--neutral ds-btn--outlined') + '" data-act="calc-type" data-t="pct"><span class="ds-btn__label">%</span></button>' +
+      '<button class="ds-btn ds-btn--s ' + (c.type === 'sum' ? 'ds-btn--accent ds-btn--filled' : 'ds-btn--neutral ds-btn--outlined') + '" data-act="calc-type" data-t="sum"><span class="ds-btn__label">₽</span></button>' +
+      '</div></div>' +
+      '<div class="iw-field"><label class="iw-label" for="calcVal">' + (c.type === 'pct' ? 'Наценка, %' : 'Надбавка, ₽') + '</label>' +
+      '<input class="iw-input" id="calcVal" type="text" inputmode="decimal" value="' + esc(c.value) + '" data-inp="calc-val"></div>' +
+      '<label class="iw-pick-row" style="border:0;padding:0"><span class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="calcRound" data-inp="calc-round"' + (c.round10 ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+      '<span class="iw-pick-row__main"><span>Округлить до 10 ₽</span></span></label>' +
+      '<div class="iw-hint iw-hint--accent" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">' +
+      'Пример: «' + esc(probe ? probe.n : 'позиция') + '» · ' + esc(catById(c.cat).name) + ': <b>' + money(oldV) + '</b> → <b>' + money(newV) + '</b></div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="calc-apply"><span class="ds-btn__label">Рассчитать</span></button>');
+  }
+
+  function dialogIntersect() {
+    var c = S.conflict || {};
+    return dlgHead('Пересечение с другим приказом', 'В системе уже есть приказ с этим продуктом на ту же дату начала действия') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">При проведении система удалит из списка продукты, для которых уже есть приказы в выбранных ресторанах на такую же дату начала действия.</span></div>' +
+      '<div class="iw-hint" style="margin-top:12px">Приказ № <b>' + esc(c.num) + '</b> от ' + esc(c.from) + ' · ' + esc(c.set || '') + ' · ' + esc(c.points || '') + ' · ' + esc(c.author || '') + '</div>' +
+      '<div class="iw-hint" style="margin-top:8px">Можно выбрать другую дату начала или провести приказ всё равно — тогда пересекающиеся позиции не применятся.</div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Изменить дату</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--negative ds-btn--filled" data-act="prove-force"><span class="ds-btn__label">Провести всё равно</span></button>');
+  }
+
+  function dialogSaveSet() {
+    var d = S.draft;
+    return dlgHead('Сохранить как шаблон', 'Состав приказа станет шаблоном для следующих приказов') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-field"><label class="iw-label" for="saveName">Название шаблона</label><input class="iw-input" id="saveName" type="text" value="' + esc(S.saveName) + '" data-inp="save-name"><span class="iw-support">Так шаблон будет называться в списке и при создании приказа</span></div>' +
+      '<label class="iw-pick-row" style="border:0;padding:0"><span class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="savePrices" data-inp="save-prices"' + (S.saveWithPrices ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+      '<span class="iw-pick-row__main"><span>Сохранить цены вместе с составом</span><span class="iw-pick-row__meta">Если снять — в шаблоне останется только состав, цены посчитаются по категориям</span></span></label>' +
+      '<div class="iw-hint" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">В шаблон не попадут даты и рестораны: ' + (d.points.length) + ' ' + plural(d.points.length, 'точка', 'точки', 'точек') + ' останутся только в этом приказе.</div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-set-apply"><span class="ds-btn__label">Сохранить шаблон</span></button>');
+  }
+
+  function dialogSavePoints() {
+    var d = S.draft;
+    var n = d.points.length;
+    var preview = d.points.slice(0, 3).map(function (x) { return pointShort(x).split(' - ')[0]; }).join(', ') + (n > 3 ? ' и ещё ' + (n - 3) : '');
+    var exists = S.storeSets.some(function (x) { return x.name.toLowerCase() === (S.storeSetName || '').trim().toLowerCase(); });
+    return dlgHead('Сохранить набор точек', 'Текущий выбор ресторанов станет набором') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-field"><label class="iw-label" for="storeSetName">Название набора</label>' +
+      '<input class="iw-input" id="storeSetName" type="text" value="' + esc(S.storeSetName) + '" data-inp="store-set-name">' +
+      '<span class="iw-support">' + (exists ? 'Набор с таким именем уже есть — он будет обновлён.' : 'Так набор будет называться в списке наборов точек') + '</span></div>' +
+      '<div class="iw-hint" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">В набор войдут ' + n + ' ' + plural(n, 'точка', 'точки', 'точек') + ': ' + esc(preview) + '.</div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-points-apply"><span class="ds-btn__label">Сохранить набор</span></button>');
+  }
+
+  /* ── Действия ─────────────────────────────────────────────────────────── */
+  function toast(text, icon) {
+    var t = $('#toast');
+    $('#toastText').textContent = text;
+    $('#toastIcon').textContent = icon || 'check_circle';
+    t.hidden = false;
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+  function addOrderToList() {
+    var d = S.draft;
+    var exists = S.orders.some(function (o) { return o.num === d.num; });
+    var row = {
+      num: d.num, status: d.status, from: fmtDate(d.from), to: fmtDate(d.to),
+      set: d.setName || 'Без набора', points: d.pointsLabel || (d.points.length + ' ' + plural(d.points.length, 'точка', 'точки', 'точек')),
+      items: d.items.length, author: 'Максим Яричевский', created: '13.11.2026'
+    };
+    if (exists) S.orders = S.orders.map(function (o) { return o.num === d.num ? row : o; });
+    else S.orders.unshift(row);
+  }
+  function validate() {
+    var d = S.draft, errs = [];
+    if (!/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) errs.push({ msg: 'Укажите дату начала в формате дд.мм.гггг — без неё приказ не подействует ни на одну точку.', tab: 'info' });
+    if (!d.points.length) errs.push({ msg: 'Выберите хотя бы один ресторан: приказ без точек не проводится.', tab: 'stores' });
+    if (!d.items.length) errs.push({ msg: 'В приказе нет позиций — добавьте состав из набора или категории.', tab: 'prices' });
+    return errs;
+  }
+  function conflictOrder() {
+    var d = S.draft;
+    if (!d || !/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) return null;
+    var iso = toISO(d.from);
+    for (var i = 0; i < S.orders.length; i++) {
+      var o = S.orders[i];
+      if (o.num === d.num) continue;
+      if (d.setName && o.set !== d.setName) continue;
+      if (toISO(o.from) !== iso) continue;
+      return o;
+    }
+    return null;
+  }
+  function prove() {
+    if (!S.draft) return;
+    var errs = validate();
+    S.errors = errs.map(function (e) { return e.msg; });
+    if (errs.length) { S.tab = errs[0].tab; render(); return; }
+    var conflict = conflictOrder();
+    if (conflict && !S.proveAnyway) {
+      S.conflict = conflict;
+      S.dialog = 'intersect';
+      renderDialog();
+      return;
+    }
+    S.proveAnyway = false;
+    S.draft.status = 'proveden';
+    S.draft.pointsLabel = S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек');
+    addOrderToList();
+    S.view = 'orders'; S.tab = 'list'; S.errors = [];
+    render();
+    toast('Приказ № ' + S.draft.num + ' проведён: цены обновятся на выбранных точках с ' + fmtDate(S.draft.from));
+  }
+  function saveDraft() {
+    if (!S.draft) return;
+    S.draft.status = 'draft';
+    addOrderToList();
+    toast('Приказ № ' + S.draft.num + ' сохранён');
+  }
+
+  function onAction(act, el) {
+    var id = el.getAttribute('data-id');
+    switch (act) {
+      case 'tab-orders':
+        S.tab = id === 'sets' ? 'sets' : 'list';
+        S.view = 'orders';
+        S.errors = [];
+        render();
+        break;
+      case 'sets-type':
+        S.setsType = id;
+        render();
+        break;
+      case 'price-mode':
+        S.draft.mode = id;
+        render();
+        toast(id === 'rule' ? 'Цены считаются по правилу +' + S.draft.rule + '% к текущим' : 'Цены фиксированные — числа из шаблона');
+        break;
+      case 'prove-force':
+        S.proveAnyway = true;
+        S.dialog = null;
+        prove();
+        break;
+      case 'tab-order':
+        S.tab = id;
+        S.errors = [];
+        render();
+        break;
+      case 'new':
+        S.newMode = 'set';
+        S.pickMode = null;
+        S.dialog = 'new';
+        renderDialog();
+        break;
+      case 'new-mode':
+        S.newMode = id;
+        renderDialog();
+        break;
+      case 'new-next':
+        if (S.newMode === 'set') { S.pickId = null; S.pickQ = ''; S.dialog = 'pick'; renderDialog(); }
+        else if (S.newMode === 'copy') { S.dialog = null; S.draft = makeDraft(S.sets[0]); S.draft.comment = 'Копия приказа № ' + S.orders[0].num; S.draft.from = ''; S.draft.to = ''; S.draft.points = []; S.view = 'order'; S.tab = 'info'; S.errors = []; render(); }
+        else { S.dialog = null; S.draft = makeDraft(null); S.view = 'order'; S.tab = 'info'; S.errors = []; render(); }
+        break;
+      case 'pick-set':
+        S.pickId = id;
+        renderDialog();
+        break;
+      case 'pick-apply':
+        var set = findSet(S.pickId);
+        S.dialog = null;
+        if (set && S.pickMode === 'append') {
+          var have = {};
+          S.draft.items.forEach(function (i) { have[i.a] = 1; });
+          set.items.forEach(function (i) { if (!have[i.a]) S.draft.items.push({ n: i.n, s: i.s, a: i.a, p: i.p }); });
+          S.draft.comment = S.draft.comment || ('Состав из шаблона «' + set.name + '»');
+          toast('Добавлено позиций: ' + set.items.length + ' из набора «' + set.name + '»');
+          S.pickMode = null;
+          render();
+        } else if (set) openOrder(set);
+        break;
+      case 'add-items':
+        S.pickMode = 'append'; S.pickId = null; S.pickQ = ''; S.dialog = 'pick'; renderDialog();
+        break;
+      case 'from-set':
+        openOrder(findSet(id));
+        break;
+      case 'open-set':
+        S.pickId = id;
+        openOrder(findSet(id));
+        break;
+      case 'open-order':
+        var num = parseInt(el.getAttribute('data-num'), 10);
+        var o = S.orders.filter(function (x) { return x.num === num; })[0];
+        if (o) openExisting(o);
+        break;
+      case 'go-orders':
+        S.emptySets = false; S.view = 'orders'; S.tab = 'list'; render();
+        break;
+      case 'close-dialog':
+        S.dialog = null;
+        renderDialog();
+        break;
+      case 'preset':
+        var p = el.getAttribute('data-p');
+        S.draft.points = presetPoints(p);
+        S.draft.pointsLabel = '';
+        S.errors = [];
+        render();
+        break;
+      case 'pick-stores':
+        S.storesDraft = S.draft.points.slice();
+        S.storesQ = '';
+        S.dialog = 'stores';
+        renderDialog();
+        break;
+      case 'store-toggle':
+        var pv = el.getAttribute('data-p');
+        var ix = S.storesDraft.indexOf(pv);
+        if (ix >= 0) S.storesDraft.splice(ix, 1); else S.storesDraft.push(pv);
+        renderDialog();
+        break;
+      case 'stores-apply':
+        S.draft.points = S.storesDraft.slice();
+        S.draft.pointsLabel = '';
+        S.dialog = null;
+        S.errors = [];
+        render();
+        break;
+      case 'unpoint':
+        var up = el.getAttribute('data-p');
+        S.draft.points = S.draft.points.filter(function (x) { return x !== up; });
+        render();
+        break;
+      case 'save-points':
+        S.storeSetName = 'Набор точек — ' + new Date().toLocaleDateString('ru-RU');
+        S.dialog = 'save-points';
+        renderDialog();
+        break;
+      case 'save-points-apply':
+        var sname = (S.storeSetName || '').trim();
+        if (!sname) { toast('Укажите название набора', 'error'); return; }
+        var ids = S.draft.points.slice();
+        var same = S.storeSets.filter(function (x) { return x.name.toLowerCase() === sname.toLowerCase(); })[0];
+        if (same) same.ids = ids;
+        else S.storeSets.push({ id: 'ss-' + Date.now(), name: sname, ids: ids });
+        S.dialog = null;
+        render();
+        toast('Набор точек «' + sname + '» сохранён: ' + ids.length + ' ' + plural(ids.length, 'точка', 'точки', 'точек'));
+        break;
+      case 'apply-store-set':
+        var ss = findStoreSet(el.getAttribute('data-id'));
+        if (!ss) return;
+        S.draft.points = ss.ids.filter(function (x) { return S.points.indexOf(x) >= 0; });
+        S.errors = [];
+        render();
+        toast('Набор «' + ss.name + '» применён: ' + S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек'));
+        break;
+      case 'del-store-set':
+        var ds = findStoreSet(el.getAttribute('data-id'));
+        if (!ds) return;
+        S.storeSets = S.storeSets.filter(function (x) { return x.id !== ds.id; });
+        render();
+        toast('Набор точек «' + ds.name + '» удалён', 'delete');
+        break;
+      case 'calc':
+        S.dialog = 'calc';
+        renderDialog();
+        break;
+      case 'calc-type':
+        S.calc.type = el.getAttribute('data-t');
+        renderDialog();
+        break;
+      case 'calc-apply':
+        var sel = Object.keys(S.draft.sel).filter(function (k) { return S.draft.sel[k]; });
+        var v = parseFloat(String(S.calc.value).replace(',', '.')) || 0;
+        sel.forEach(function (idx) {
+          var it = S.draft.items[+idx];
+          if (!it) return;
+          var cur = priceOf(it, S.calc.cat);
+          var nv = S.calc.type === 'pct' ? cur * (1 + v / 100) : cur + v;
+          nv = round1(nv);
+          if (S.calc.round10) nv = Math.round(nv / 10) * 10;
+          S.draft.prices[key(it, S.calc.cat)] = nv;
+          S.draft.manual[key(it, S.calc.cat)] = true;
+        });
+        S.dialog = null;
+        render();
+        toast('Цены пересчитаны: ' + sel.length + ' ' + plural(sel.length, 'позиция', 'позиции', 'позиций') + ' в категории «' + catById(S.calc.cat).name + '»');
+        break;
+      case 'save-set':
+        S.saveName = (S.draft.setName || 'Приказ № ' + S.draft.num) + ' — копия';
+        S.saveWithPrices = true;
+        S.dialog = 'save-set';
+        renderDialog();
+        break;
+      case 'save-set-apply':
+        var name = (S.saveName || '').trim();
+        if (!name) { toast('Укажите название набора', 'error'); return; }
+        var items = S.draft.items.map(function (it) {
+          var p = priceOf(it, 'base');
+          return { n: it.n, s: it.s, a: it.a, p: S.saveWithPrices ? p : it.p };
+        });
+        S.sets.push({
+          id: 'custom-' + S.sets.length, name: name, items: items,
+          scope: S.draft.points.length ? S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек') : 'Не применялся',
+          used: '13.11.2026', author: 'Максим Яричевский'
+        });
+        TMETA['custom-' + (S.sets.length - 1)] = { type: 'new', tags: ['Свой'], rule: S.draft.rule || 0, mods: (S.draft.mods || []).slice() };
+        S.dialog = null;
+        S.emptySets = false;
+        S.view = 'orders'; S.tab = 'sets';
+        render();
+        toast('Набор «' + name + '» сохранён');
+        break;
+      case 'save-draft':
+        saveDraft();
+        break;
+      case 'prove':
+        prove();
+        break;
+      case 'retry':
+        S.serverError = false;
+        render();
+        toast('Сохранено');
+        break;
+      case 'cancel':
+        S.view = 'orders'; S.tab = 'list'; S.errors = []; S.draft = null;
+        render();
+        break;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    if (t.tagName === 'LABEL' && t.querySelector('input[type=checkbox],input[type=radio]') && t.getAttribute('data-act') === 'pick-set') {
+      /* клик по строке выбора набора */
+    }
+    e.preventDefault();
+    onAction(t.getAttribute('data-act'), t);
+  });
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    var k = el.getAttribute('data-inp');
+    if (!k) return;
+    switch (k) {
+      case 'q': S.q = el.value; render(); break;
+      case 'setsQ': S.setsQ = el.value; render(); break;
+      case 'pickQ': S.pickQ = el.value; renderDialog(); break;
+      case 'storesQ': S.storesQ = el.value; renderDialog(); break;
+      case 'from': el.value = maskDate(el.value); S.draft.from = el.value; S.errors = []; break;
+      case 'to': el.value = maskDate(el.value); S.draft.to = el.value; break;
+      case 'comment': S.draft.comment = el.value; break;
+      case 'price': {
+        var keyv = el.getAttribute('data-k').split(':');
+        var it = S.draft.items.filter(function (x) { return x.a === keyv[0]; })[0];
+        if (!it) return;
+        var val = parseFloat(String(el.value).replace(/\s/g, '').replace(',', '.'));
+        var kk = el.getAttribute('data-k');
+        if (isNaN(val)) { delete S.draft.prices[kk]; delete S.draft.manual[kk]; }
+        else { S.draft.prices[kk] = round1(val); S.draft.manual[kk] = true; }
+        el.classList.add('iw-price--manual');
+        break;
+      }
+      case 'sel': S.draft.sel[el.getAttribute('data-k')] = el.checked; updateCounters(); break;
+      case 'calc-val': S.calc.value = el.value; renderDialog(); break;
+      case 'mod-price': {
+        var mi = parseInt(el.getAttribute('data-k'), 10);
+        var mv = parseFloat(String(el.value).replace(/\s/g, '').replace(',', '.'));
+        if (S.draft.mods[mi] && !isNaN(mv)) S.draft.mods[mi].p = Math.round(mv);
+        break;
+      }
+      case 'save-name': S.saveName = el.value; break;
+      case 'store-set-name': S.storeSetName = el.value; break;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    var k = el.getAttribute('data-inp');
+    if (k === 'sel') { S.draft.sel[el.getAttribute('data-k')] = el.checked; updateCounters(); }
+    if (k === 'calc-cat') { S.calc.cat = el.value; renderDialog(); }
+    if (k === 'calc-round') { S.calc.round10 = el.checked; renderDialog(); }
+    if (k === 'save-prices') { S.saveWithPrices = el.checked; }
+    if (el.id === 'checkAll') {
+      S.draft.items.forEach(function (_, i) { S.draft.sel[i] = el.checked; });
+      render();
+    }
+    if (el.id === 'storesAll') {
+      var list = S.points.filter(function (p) { return !S.storesQ || p.toLowerCase().indexOf(S.storesQ.toLowerCase()) >= 0; });
+      if (el.checked) list.forEach(function (p) { if (S.storesDraft.indexOf(p) < 0) S.storesDraft.push(p); });
+      else S.storesDraft = S.storesDraft.filter(function (p) { return list.indexOf(p) < 0; });
+      renderDialog();
+    }
+  });
+
+  function updateCounters() {
+    var foot = $('.iw-foot');
+    if (!foot) return;
+    var stats = $$('.iw-foot__stat b', foot);
+    if (stats[1]) stats[1].textContent = selectedCount();
+    var btn = $('[data-act="calc"]');
+    if (btn) btn.disabled = selectedCount() === 0;
+  }
+
+  /* ── Стартовые состояния (?state=) ────────────────────────────────────── */
+  function fixHeader() {
+    var hdr = document.querySelector('.apph__store-name');
+    if (hdr && hdr.textContent.indexOf('350') < 0) hdr.textContent = 'Все рестораны (350)';
+  }
+  function fit() {
+    var f = document.querySelector('.frame');
+    if (!f) return;
+    f.style.height = Math.max(0, window.innerHeight - f.getBoundingClientRect().top) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  function afterRender() {
+    fit();
+    fixHeader();
+    setTimeout(fixHeader, 300);
+    setTimeout(fixHeader, 1200);
+  }
+
+  function applyState(name) {
+    var set = findSet('zimnee');
+    switch (name) {
+      case 'new': S.dialog = 'new'; break;
+      case 'pick': S.dialog = 'pick'; S.pickId = null; break;
+      case 'order': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'info'; break;
+      case 'stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); break;
+      case 'dialog-stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); S.storesDraft = S.draft.points.slice(); S.dialog = 'stores'; break;
+      case 'prices': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
+      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.dialog = 'calc'; break;
+      case 'save-set': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.saveName = 'Зимнее меню — копия'; S.dialog = 'save-set'; break;
+      case 'save-points':
+        S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = presetPoints('msk').slice(0, 5);
+        S.storeSetName = 'Москва — новинки'; S.dialog = 'save-points'; break;
+      case 'sets': S.view = 'orders'; S.tab = 'sets'; break;
+      case 'templates': S.view = 'orders'; S.tab = 'sets'; break;
+      case 'templates-price': S.view = 'orders'; S.tab = 'sets'; S.setsType = 'price'; break;
+      case 'rule': S.draft = makeDraft(set); S.draft.mode = 'fixed'; S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
+      case 'intersect':
+        S.draft = makeDraft(set); S.draft.points = S.points.slice(0, 3); S.draft.from = '02.11.2026';
+        S.conflict = S.orders[0]; S.view = 'order'; S.tab = 'info'; S.dialog = 'intersect'; break;
+      case 'empty': S.view = 'orders'; S.tab = 'sets'; S.emptySets = true; break;
+      case 'loading': S.loading = true; break;
+      case 'validation': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'info'; S.errors = ['Укажите дату начала — иначе приказ не подействует ни на одну точку.']; break;
+      case 'server': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.serverError = true; break;
+      case 'done': S.draft = makeDraft(set); S.draft.from = '16.11.2026'; S.draft.points = S.points.slice(0, 20); S.draft.status = 'proveden'; break;
+      default: break;
+    }
+  }
+
+  var stateName = (location.search.match(/[?&]state=([^&]+)/) || [])[1] || 'default';
+  applyState(stateName);
+  render();
+  if (stateName === 'done') toast('Приказ № 128 проведён: цены обновятся на выбранных точках с 16.11.2026');
+
+  window.PB8321 = { state: S, render: render };
+})();
+
+</script>
+</body>
+</html>
