@@ -1596,8 +1596,11 @@
     if (!foot) return;
     var stats = $$('.iw-foot__stat b', foot);
     if (stats[1]) stats[1].textContent = selectedCount();
-    var btn = $('[data-act="calc"]');
-    if (btn) btn.disabled = selectedCount() === 0;
+    var btn = $('[data-act="edit-menu"]');
+    if (btn) {
+      btn.disabled = selectedCount() === 0;
+      btn.title = selectedCount() ? '' : 'Отметьте позиции';
+    }
   }
 
   /* ── Стартовые состояния (?state=) ────────────────────────────────────── */
