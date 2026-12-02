@@ -170,6 +170,76 @@
   .iw-addrow:hover { background: var(--ds-color-surface-default-variant); }
   .iw-addrow .material-icons { font-size: 20px; }
 
+  /* Редактор цен и доступности */
+  .iw-price { display: flex; align-items: center; gap: 2px; }
+  .iw-price input { flex: 1 1 auto; min-width: 0; }
+  .iw-offx { flex: none; width: 18px; height: 24px; border: 0; border-radius: 4px; background: transparent; color: var(--ds-color-text-secondary); font-size: 15px; line-height: 1; cursor: pointer; }
+  .iw-offx:hover { background: var(--ds-color-banners-negative-background, #fff2f2); color: var(--ds-color-text-negative, #e53935); }
+  .iw-price--off { justify-content: flex-start; }
+  .iw-offbtn { border: 0; background: transparent; padding: 0 2px; color: var(--ds-color-text-negative, #e53935); font-family: var(--ds-typography-font-family-family); font-size: 12px; line-height: 16px; white-space: nowrap; cursor: pointer; }
+  .iw-offbtn:hover { text-decoration: underline; }
+
+  .iw-split { position: relative; display: inline-flex; }
+  .iw-split__caret { margin-left: 4px; font-size: 10px; opacity: .85; }
+  .iw-split__menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 280px; padding: 4px; border: 1px solid var(--ds-color-stroke-default); border-radius: 8px; background: var(--ds-color-surface-default); box-shadow: 0 10px 28px rgba(20,36,60,.16); display: none; z-index: 40; }
+  .iw-split__menu.on { display: block; }
+  .iw-split__menu button { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; text-align: left; font-family: var(--ds-typography-font-family-family); cursor: pointer; }
+  .iw-split__menu button:hover { background: var(--ds-color-surface-default-variant); }
+  .iw-split__menu strong { font-size: 13px; font-weight: 500; color: var(--ds-color-text-primary); }
+  .iw-split__menu span { font-size: 11px; line-height: 15px; color: var(--ds-color-text-secondary); }
+
+  .iw-editor { width: 560px; }
+  .iw-editor__head { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px 10px; border-bottom: 1px solid var(--ds-color-stroke-default); }
+  .iw-editor__titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .iw-editor__title { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--ds-color-text-primary); }
+  .iw-editor__subtitle { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); }
+  .iw-editor__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 20px 8px; display: flex; flex-direction: column; gap: 12px; }
+  .iw-editor__foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 20px 16px; border-top: 1px solid var(--ds-color-stroke-default); }
+  .iw-editor__note { flex: 1 1 auto; font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); }
+
+  .iw-action-switch { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--ds-color-surface-default-variant); }
+  .iw-action-switch__btn { flex: 1 1 0; height: 34px; border: 0; border-radius: 6px; background: transparent; color: var(--ds-color-text-secondary); font-family: var(--ds-typography-font-family-family); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .iw-action-switch__btn:hover { color: var(--ds-color-text-primary); background: rgba(255,255,255,.65); }
+  .iw-action-switch__btn.active { background: var(--ds-color-surface-default); color: var(--ds-color-text-accent); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+
+  .iw-editor-section { display: flex; flex-direction: column; gap: 6px; }
+  .iw-editor-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .iw-editor-section__title { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ds-color-text-primary); }
+  .iw-editor-section__meta { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); }
+  .iw-editor-hint { padding: 8px 10px; border-radius: 6px; background: var(--ds-color-surface-default-variant); color: var(--ds-color-text-secondary); font-size: 12px; line-height: 17px; }
+
+  .iw-catbox { border: 1px solid var(--ds-color-stroke-default); border-radius: 8px; overflow: hidden; }
+  .iw-catrow { display: grid; grid-template-columns: 20px 1fr auto auto; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--ds-color-stroke-default); cursor: pointer; background: var(--ds-color-surface-default); }
+  .iw-catrow:last-child { border-bottom: 0; }
+  .iw-catrow:hover { background: var(--ds-color-surface-default-variant); }
+  .iw-catrow--all { grid-template-columns: 20px 1fr auto; background: var(--ds-color-surface-default-variant); font-weight: 500; border-bottom: 1px solid var(--ds-color-stroke-default); }
+  .iw-catrow__name { font-size: 13px; color: var(--ds-color-text-primary); }
+  .iw-catrow__markup { font-size: 12px; color: var(--ds-color-text-secondary); white-space: nowrap; }
+  .iw-catrow__state { font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .iw-state--on { color: var(--ds-color-text-positive, #00a346); }
+  .iw-state--off { color: var(--ds-color-text-negative, #e53935); }
+  .iw-state--mixed { color: var(--ds-color-text-warning, #ea7806); }
+  .iw-state--manual { color: var(--ds-color-text-accent); }
+  .iw-state--empty { color: var(--ds-color-text-secondary); }
+
+  .iw-callout { padding: 10px 12px; border-radius: 6px; font-size: 12px; line-height: 18px; }
+  .iw-callout--warn { background: var(--ds-color-banners-warning-background, #fff4e5); color: var(--ds-color-text-warning, #7a4300); border-left: 3px solid var(--ds-color-text-warning, #ffab40); }
+  .iw-callout--info { background: var(--ds-color-banners-accent-background, #eef5ff); color: var(--ds-color-text-accent); border-left: 3px solid var(--ds-color-text-accent); }
+  .iw-callout--ok { background: var(--ds-color-banners-positive-background, #edf7ed); color: var(--ds-color-text-positive, #1e5b2a); border-left: 3px solid var(--ds-color-text-positive, #00c853); }
+
+  .iw-calcrow { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .iw-calcrow > label, .iw-calcrow__label { width: 140px; flex: none; font-size: 13px; color: var(--ds-color-text-primary); }
+  .iw-calcrow--top { align-items: flex-start; }
+  .iw-input--m { width: 96px; text-align: right; }
+  .iw-input--xs { width: 64px; text-align: right; padding: 0 6px; }
+  .iw-select--s { width: 64px; flex: none; }
+  .iw-rounds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .iw-roundopt { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ds-color-text-primary); cursor: pointer; }
+  .iw-roundopt .ds-radio { flex: none; }
+  .iw-editor-summary { padding: 8px 10px; border-radius: 6px; background: var(--ds-color-surface-default-variant); color: var(--ds-color-text-secondary); font-size: 12px; line-height: 18px; }
+  .iw-editor-error { padding: 8px 12px; border-radius: 6px; background: var(--ds-color-banners-negative-background, #fff2f2); color: var(--ds-color-text-negative, #de1a12); font-size: 12px; line-height: 18px; }
+
+
   .iw-choice { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); cursor: pointer; }
   .iw-choice:hover { background: var(--ds-color-surface-hover); }
   .iw-choice--on { border-color: var(--ds-color-stroke-accent); background: var(--ds-color-brand-accent-super-lightest); }
@@ -258,7 +328,7 @@
     pickQ: '',
     storesQ: '',
     storesDraft: [],
-    calc: { cat: 'bar', type: 'pct', value: '10', round10: false },
+    calc: { mode: 'price', action: 'off', cats: {}, markup: '40', mtype: 'percent', round: 'none', roundN: 5, error: false },
     saveName: '',
     saveWithPrices: true,
     sets: JSON.parse(JSON.stringify(DATA.sets)),
@@ -344,6 +414,41 @@
     return round1(oldPrice(it, cat) * (1 + (S.draft && S.draft.rule ? S.draft.rule : 0) / 100));
   }
   function isManual(it, cat) { return !!(S.draft && S.draft.manual[key(it, cat)]); }
+  function isOff(it, cat) { return !!(S.draft && S.draft.off && S.draft.off[key(it, cat)]); }
+  function setOff(it, cat, on) {
+    var k = key(it, cat);
+    if (on) S.draft.off[k] = 1; else delete S.draft.off[k];
+  }
+  function offCount() {
+    return S.draft && S.draft.off ? Object.keys(S.draft.off).length : 0;
+  }
+  function selectedItems() {
+    if (!S.draft) return [];
+    return S.draft.items.filter(function (it, i) { return !!S.draft.sel[i]; });
+  }
+  function calcCats() {
+    var out = [];
+    for (var i = 0; i < CATS.length; i++) if (S.calc.cats[CATS[i].id]) out.push(CATS[i]);
+    return out;
+  }
+  function allCalcCats() { return calcCats().length === CATS.length; }
+  function calcMarkupNum() {
+    var v = parseFloat(String(S.calc.markup).replace(',', '.'));
+    return isNaN(v) ? 0 : v;
+  }
+  function roundBy(v) {
+    if (v == null || isNaN(v)) return v;
+    if (S.calc.round === 'none') return v;
+    if (S.calc.round === 'n') { var n = S.calc.roundN > 0 ? S.calc.roundN : 5; return Math.ceil(v / n) * n; }
+    if (S.calc.round === '0.5') return Math.round(v * 2) / 2;
+    if (S.calc.round === '1') return Math.round(v);
+    return v;
+  }
+  function calcNewPrice(cur) {
+    var m = calcMarkupNum();
+    var v = S.calc.mtype === 'percent' ? cur * (1 + m / 100) : cur + m;
+    return roundBy(v);
+  }
   function catById(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return CATS[0]; }
   function selectedCount() {
     if (!S.draft) return 0;
@@ -365,14 +470,14 @@
   }
   function makeDraft(set) {
     var meta = set && TMETA[set.id] ? TMETA[set.id] : { type: 'new', tags: [], rule: 0, mods: [] };
-    return {
+    var d = {
       num: 128,
       status: 'draft',
       from: tomorrow(), to: '',
       comment: set ? 'Состав из шаблона «' + set.name + '»' : '',
       setId: set ? set.id : null,
       setName: set ? set.name : null,
-      items: set ? sortItems(set.items.map(function (it) { return { n: it.n, s: it.s, a: it.a, p: it.p, kind: it.kind || 'dish' }; }).concat(meta.mods.map(function (m, mi) {
+      items: set ? sortItems(set.items.map(function (it) { return { n: it.n, s: it.s, a: it.a, p: it.p, kind: it.kind || 'dish', off: it.off || {} }; }).concat(meta.mods.map(function (m, mi) {
         return { n: m.n, s: '', a: 'MOD' + (mi + 1), p: m.p, kind: 'mod' };
       }))) : [],
       points: [],
@@ -382,8 +487,14 @@
       tags: meta.tags.slice(),
       type: meta.type,
       mods: meta.mods.map(function (m) { return { n: m.n, p: m.p }; }),
-      sel: {}, prices: {}, manual: {}
+      sel: {}, prices: {}, manual: {}, off: {}
     };
+    if (set) {
+      set.items.forEach(function (it) {
+        if (it.off) Object.keys(it.off).forEach(function (cid) { d.off[it.a + ':' + cid] = 1; });
+      });
+    }
+    return d;
   }
   function openOrder(set) {
     S.draft = makeDraft(set);
@@ -544,7 +655,7 @@
       }).join('') + '</div>';
     if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">search_off</span><h3>Ничего не найдено</h3><p>Измените фильтр или название шаблона.</p></div>';
     return '<div class="iw-main"><div class="iw-toolbar">' +
-      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, модификаторы и цены. Даты и рестораны задаются при применении. Всего шаблонов: <b>' + S.sets.length + '</b>.</span>' +
+      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, цены и доступность. Даты и рестораны задаются при применении. Всего шаблонов: <b>' + S.sets.length + '</b>.</span>' +
       '<span class="iw-toolbar__right">' + searchHTML('setsQ', S.setsQ, 'Название или метка') + '</span></div>' +
       chipsRow() + table + '</div>';
   }
@@ -592,7 +703,7 @@
     return '<div class="iw-main">' + bannersHTML() +
       '<div class="iw-card">' +
       '<h2 class="iw-card__title">Параметры приказа</h2>' +
-      '<p class="iw-hint" style="margin:0 0 16px">Из шаблона переносятся состав, модификаторы и цены. Даты и рестораны задаются в приказе — так приказ нельзя провести на чужие точки по ошибке. Дата начала по умолчанию — следующий день.</p>' +
+      '<p class="iw-hint" style="margin:0 0 16px">Из шаблона переносятся состав, цены и доступность. Даты и рестораны задаются в приказе — так приказ нельзя провести на чужие точки по ошибке. Дата начала по умолчанию — следующий день.</p>' +
       '<div class="iw-form">' +
       '<div class="iw-field"><label class="iw-label" for="from">Дата начала</label><input class="iw-input" id="from" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.from) + '" data-inp="from"></div>' +
       '<div class="iw-field"><label class="iw-label" for="to">Дата окончания</label><input class="iw-input" id="to" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.to) + '" data-inp="to"><span class="iw-support">Можно не заполнять</span></div>' +
@@ -656,7 +767,10 @@
     var rows = d.items.map(function (it, i) {
       var cells = CATS.map(function (c) {
         var k = key(it, c.id);
-        return '<div class="iw-cell iw-price' + (isManual(it, c.id) ? ' iw-price--manual' : '') + '"><input type="text" inputmode="decimal" value="' + priceOf(it, c.id) + '" data-inp="price" data-k="' + esc(k) + '" aria-label="' + esc(c.name) + ' · базовая цена"></div>';
+        if (isOff(it, c.id)) {
+          return '<div class="iw-cell iw-price iw-price--off"><button class="iw-offbtn" type="button" data-act="cell-on" data-k="' + esc(k) + '" title="Включить в продажу">Нет в продаже</button></div>';
+        }
+        return '<div class="iw-cell iw-price' + (isManual(it, c.id) ? ' iw-price--manual' : '') + '"><input type="text" inputmode="decimal" value="' + priceOf(it, c.id) + '" data-inp="price" data-k="' + esc(k) + '" aria-label="' + esc(c.name) + ' · базовая цена"><button class="iw-offx" type="button" data-act="cell-off" data-k="' + esc(k) + '" title="Исключить из продажи" aria-label="Исключить из продажи">×</button></div>';
       }).join('');
       return '<div class="iw-row">' +
         '<div class="iw-cell iw-cell--center"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" data-inp="sel" data-k="' + i + '"' + (d.sel[i] ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label></div>' +
@@ -678,7 +792,11 @@
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-items"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Добавить из шаблона</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-nom"><span class="ds-btn__icon"><span class="material-icons">playlist_add</span></span><span class="ds-btn__label">Добавить позиции</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-set"><span class="ds-btn__icon"><span class="material-icons">bookmark_add</span></span><span class="ds-btn__label">Сохранить как шаблон</span></button>' +
-      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="calc"' + (selectedCount() ? '' : ' disabled') + '><span class="ds-btn__icon"><span class="material-icons">tune</span></span><span class="ds-btn__label">Редактирование цен</span></button>' +
+      '<div class="iw-split" id="editSplit"><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="edit-menu"' + (selectedCount() ? '' : ' disabled title="Отметьте позиции"') + ' aria-haspopup="menu" aria-expanded="false"><span class="ds-btn__icon"><span class="material-icons">tune</span></span><span class="ds-btn__label">Изменение цен и доступности</span><span class="iw-split__caret">▾</span></button>' +
+      '<div class="iw-split__menu" id="editMenu" role="menu">' +
+      '<button type="button" role="menuitem" data-act="calc" data-mode="price"><strong>Изменить цену</strong><span>Цены в выбранных категориях</span></button>' +
+      '<button type="button" role="menuitem" data-act="calc" data-mode="avail"><strong>Изменить доступность</strong><span>Исключить из продажи или включить</span></button>' +
+      '</div></div>' +
       '</span></div>' +
       '<div class="iw-tbl iw-tbl--prices">' + head + rows + '</div>' +
       '<div class="iw-addrow" data-act="add-one" role="button" tabindex="0"><span class="material-icons">add</span><span>Добавить позицию</span><span class="iw-hint" style="margin:0">построчно, из номенклатуры</span></div>' +
@@ -693,6 +811,7 @@
       '<span class="iw-foot__stat">Выбрано: <b>' + sel + '</b></span>' +
       '<span class="iw-foot__stat">Из них модификаторов: <b>' + modsCount() + '</b></span>' +
       '<span class="iw-foot__stat">Изменено вручную: <b>' + man + '</b></span>' +
+      '<span class="iw-foot__stat">Нет в продаже: <b>' + offCount() + '</b></span>' +
       '<span class="iw-foot__stat">Ресторанов: <b>' + d.points.length + '</b></span>' +
       '<span class="iw-foot__actions">' +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="cancel"><span class="ds-btn__label">Отмена</span></button>' +
@@ -706,9 +825,9 @@
     var ov = $('#overlay'), dlg = $('#dialog');
     if (!S.dialog) { ov.hidden = true; dlg.innerHTML = ''; return; }
     ov.hidden = false;
-    var drawer = S.dialog === 'calc';
-    ov.className = 'iw-overlay' + (drawer ? ' iw-overlay--drawer' : '');
-    dlg.className = drawer ? 'iw-drawer' : 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' ? ' iw-dialog--wide' : '');
+    var isCalc = S.dialog === 'calc';
+    ov.className = 'iw-overlay' + (isCalc ? ' iw-overlay--drawer' : '');
+    dlg.className = isCalc ? 'iw-drawer iw-editor' : 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' ? ' iw-dialog--wide' : '');
     if (S.dialog === 'new') dlg.innerHTML = dialogNew();
     else if (S.dialog === 'pick') dlg.innerHTML = dialogPick();
     else if (S.dialog === 'stores') dlg.innerHTML = dialogStores();
@@ -750,7 +869,7 @@
       return !S.pickQ || s.name.toLowerCase().indexOf(S.pickQ.toLowerCase()) >= 0;
     });
     var append = S.pickMode === 'append';
-    return dlgHead(append ? 'Добавить позиции из шаблона' : 'Выбрать шаблон', append ? 'Состав и модификаторы добавятся к позициям приказа' : 'Шаблоны OnePriceCoffee: состав, модификаторы и цены') +
+    return dlgHead(append ? 'Добавить позиции из шаблона' : 'Выбрать шаблон', append ? 'Состав и модификаторы добавятся к позициям приказа' : 'Шаблоны OnePriceCoffee: состав, цены и доступность') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
       '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название шаблона или метка" value="' + esc(S.pickQ) + '" data-inp="pickQ"></span></span></div>' +
       '<div class="iw-pick-list">' + (rows.length ? rows.map(function (s) {
@@ -839,48 +958,194 @@
         '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="stores-apply"><span class="ds-btn__label">Применить</span></button>');
   }
 
-  function calcPreview() {
-    var c = S.calc;
-    var probe = S.draft.items[0];
-    var oldV = probe ? priceOf(probe, c.cat) : 0;
-    var v = parseFloat(String(c.value).replace(',', '.')) || 0;
-    var newV = c.type === 'pct' ? round1(oldV * (1 + v / 100)) : round1(oldV + v);
-    if (c.round10) newV = Math.round(newV / 10) * 10;
-    return { oldV: oldV, newV: newV, probe: probe };
+  function calcCatState(c) {
+    var rows = selectedItems(), off = 0, manual = 0;
+    rows.forEach(function (it) {
+      if (isOff(it, c.id)) off++;
+      else if (isManual(it, c.id)) manual++;
+    });
+    if (!rows.length) return { t: '—', cls: 'iw-state--empty' };
+    if (off === rows.length) return { t: 'нет в продаже', cls: 'iw-state--off' };
+    if (off > 0) return { t: 'смешанно', cls: 'iw-state--mixed' };
+    if (manual > 0) return { t: 'вручную', cls: 'iw-state--manual' };
+    return { t: 'в продаже', cls: 'iw-state--on' };
+  }
+  function calcStats() {
+    var rows = selectedItems(), cats = calcCats();
+    var st = { rows: rows.length, cats: cats.length, will: 0, already: 0, skipped: 0 };
+    rows.forEach(function (it) {
+      var notOff = 0, isOffCnt = 0;
+      cats.forEach(function (c) { if (isOff(it, c.id)) isOffCnt++; else notOff++; });
+      if (S.calc.mode === 'price') {
+        if (notOff) st.will++; else st.skipped++;
+      } else if (S.calc.action === 'off') {
+        if (notOff) st.will++; else st.already++;
+      } else {
+        if (isOffCnt) st.will++; else st.already++;
+      }
+    });
+    return st;
+  }
+  function calcCallout() {
+    var cats = calcCats();
+    var rest = CATS.filter(function (c) { return c.id !== 'base' && !S.calc.cats[c.id]; });
+    if (S.calc.action === 'on') {
+      if (allCalcCats()) return { cls: 'ok', text: 'Позиция будет включена в продажу во всех ценовых категориях' };
+      if (S.calc.cats.base) return { cls: 'info', text: 'Базовая категория будет включена в продажу; остальные категории — только отмеченные' };
+      return { cls: 'info', text: 'Базовая категория останется «Нет в продаже». Цены в отмеченных категориях не изменятся' };
+    }
+    if (!cats.length) return { cls: 'warn', text: 'Выберите хотя бы одну ценовую категорию' };
+    if (allCalcCats()) return { cls: 'ok', text: 'Позиция будет исключена из продажи во всех ценовых категориях' };
+    if (S.calc.cats.base && rest.length) return { cls: 'warn', text: 'Позиция будет исключена из продажи в базовой категории и останется в продаже в ' + (rest.length === 1 ? 'категории ' : 'категориях ') + rest.map(function (c) { return '«' + c.name + '»'; }).join(', ') };
+    return { cls: 'info', text: 'Позиция останется в продаже в базовой категории' };
+  }
+  function openCalc(mode) {
+    var menu = document.getElementById('editMenu');
+    var split = document.getElementById('editSplit');
+    if (menu) menu.classList.remove('on');
+    if (split) split.querySelector('[data-act="edit-menu"]').setAttribute('aria-expanded', 'false');
+    if (!selectedCount()) { toast('Отметьте позиции', 'info'); return; }
+    S.calc.mode = mode === 'avail' ? 'avail' : 'price';
+    S.calc.action = 'off';
+    S.calc.error = false;
+    S.calc.cats = {};
+    CATS.forEach(function (c) { S.calc.cats[c.id] = true; });
+    S.dialog = 'calc';
+    renderDialog();
+  }
+  function refreshCalcSummary() {
+    var st = calcStats();
+    var el = document.getElementById('calcSummary');
+    if (!el) return;
+    var txt;
+    if (!st.rows || !st.cats) txt = 'Отметьте позиции и выберите хотя бы одну ценовую категорию';
+    else if (S.calc.mode === 'price') {
+      txt = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.skipped) txt += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
+    } else if (S.calc.action === 'off') {
+      txt = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+    } else {
+      txt = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+    }
+    el.textContent = txt;
+  }
+  function applyCalc() {
+    var rows = selectedItems(), cats = calcCats();
+    if (!rows.length || !cats.length) return;
+    var st = calcStats();
+    if (S.calc.mode === 'price') {
+      rows.forEach(function (it) {
+        cats.forEach(function (c) {
+          if (isOff(it, c.id)) return;
+          var nv = round1(calcNewPrice(priceOf(it, c.id)));
+          S.draft.prices[key(it, c.id)] = nv;
+          S.draft.manual[key(it, c.id)] = true;
+        });
+      });
+      var m = calcMarkupNum();
+      var sign = m > 0 ? '+' : (m < 0 ? '−' : '');
+      toast('Изменено цен: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · ' + st.cats + ' ' + plural(st.cats, 'категория', 'категории', 'категорий') + ' · ' + sign + Math.abs(m) + (S.calc.mtype === 'percent' ? '%' : ' ₽'));
+    } else {
+      var on = S.calc.action === 'on';
+      rows.forEach(function (it) {
+        cats.forEach(function (c) { setOff(it, c.id, !on); });
+      });
+      toast((on ? 'Включено в продажу: ' : 'Исключено из продажи: ') + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях'));
+    }
+    S.calc.error = false;
+    S.dialog = null;
+    render();
   }
 
   function dialogCalc() {
     var c = S.calc;
-    var sel = selectedCount();
-    var prev = calcPreview();
-    var radio = function (t, title, desc) {
-      return '<label class="iw-pick-row" style="border:0;padding:0" data-act="calc-type" data-t="' + t + '">' +
-        '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="calcType" ' + (c.type === t ? 'checked' : '') + '><span class="ds-radio__box"></span></span>' +
-        '<span class="iw-pick-row__main"><span class="iw-pick-row__name">' + title + '</span><span class="iw-pick-row__meta">' + desc + '</span></span></label>';
+    var isAvail = c.mode === 'avail';
+    var rows = selectedItems();
+    var st = calcStats();
+    var selectedCatsN = calcCats().length;
+    var allCats = allCalcCats();
+
+    var catRows = CATS.map(function (x) {
+      var on = !!c.cats[x.id];
+      var state = calcCatState(x);
+      var mk = x.id === 'base' ? 'базовая' : (x.markup > 0 ? '+' : '−') + Math.abs(x.markup) + '%';
+      return '<label class="iw-catrow">' +
+        '<span class="ds-checkbox ds-checkbox--m"><input class="ds-checkbox__input" type="checkbox" data-inp="calc-cat" data-k="' + x.id + '"' + (on ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+        '<span class="iw-catrow__name">' + esc(x.name) + '</span>' +
+        '<span class="iw-catrow__markup">' + mk + '</span>' +
+        '<span class="iw-catrow__state ' + state.cls + '">' + state.t + '</span></label>';
+    }).join('');
+
+    var roundOpt = function (val, label, extra) {
+      return '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="' + val + '"' + (c.round === val ? ' checked' : '') + '><span class="ds-radio__box"></span></span>' + label + (extra || '') + '</label>';
     };
-    return '<div class="iw-drawer__head">' +
-      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" aria-label="Назад" data-act="close-dialog"><span class="ds-btn__icon"><span class="material-icons">arrow_back</span></span></button>' +
-      '<span class="iw-drawer__title" id="dlgTitle">Редактирование цен</span>' +
-      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" aria-label="Закрыть" data-act="close-dialog"><span class="ds-btn__icon"><span class="material-icons">close</span></span></button></div>' +
-      '<div class="iw-drawer__body">' +
-      '<div class="iw-hint" style="margin:0">Применяется к отмеченным позициям: <b>' + sel + '</b></div>' +
-      '<div class="iw-field"><label class="iw-label" for="calcCat">Ценовая категория</label>' +
-      '<select class="iw-select" id="calcCat" data-inp="calc-cat">' + CATS.map(function (x) {
-        return '<option value="' + x.id + '"' + (x.id === c.cat ? ' selected' : '') + '>' + x.name + ' · ' + (x.markup > 0 ? '+' : '') + x.markup + '%</option>';
-      }).join('') + '</select></div>' +
-      '<div class="iw-field"><span class="iw-label">Как считаем</span>' +
-      radio('pct', 'Наценка, %', 'Процент к текущей цене позиции') +
-      radio('sum', 'Надбавка, ₽', 'Прибавить сумму к текущей цене') + '</div>' +
-      '<div class="iw-field"><label class="iw-label" for="calcVal">' + (c.type === 'pct' ? 'Наценка, %' : 'Надбавка, ₽') + '</label>' +
-      '<input class="iw-input" id="calcVal" type="text" inputmode="decimal" value="' + esc(c.value) + '" data-inp="calc-val"></div>' +
-      '<label class="iw-pick-row" style="border:0;padding:0"><span class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="calcRound" data-inp="calc-round"' + (c.round10 ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
-      '<span class="iw-pick-row__main"><span>Округлить до 10 ₽</span></span></label>' +
-      '<div class="iw-hint iw-hint--accent" id="calcExample" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">' +
-      'Пример: «' + esc(prev.probe ? prev.probe.n : 'позиция') + '» · ' + esc(catById(c.cat).name) + ': <b>' + money(prev.oldV) + '</b> → <b>' + money(prev.newV) + '</b></div>' +
+
+    var callout = calcCallout();
+    var summary;
+    if (!rows.length || !selectedCatsN) summary = 'Отметьте позиции и выберите хотя бы одну ценовую категорию';
+    else if (!isAvail) {
+      summary = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.skipped) summary += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
+    } else if (c.action === 'off') {
+      summary = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.already) summary += '; уже нет в продаже: ' + st.already;
+    } else {
+      summary = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.already) summary += '; уже в продаже: ' + st.already;
+    }
+
+    var applyLabel = !isAvail ? 'Применить' : (c.action === 'off' ? 'Исключить из продажи' : 'Включить в продажу');
+    var title = isAvail ? 'Управление доступностью' : 'Изменение цены';
+    var subtitle = 'Отмечено ' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций') + ' · ' + (isAvail ? 'доступность' : 'цены');
+
+    return '<div class="iw-editor__head">' +
+        '<div class="iw-editor__titles"><span class="iw-editor__title" id="dlgTitle">' + title + '</span><span class="iw-editor__subtitle" id="dlgSubtitle">' + subtitle + '</span></div>' +
+        '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" aria-label="Закрыть" data-act="close-dialog"><span class="ds-btn__icon"><span class="material-icons">close</span></span></button>' +
       '</div>' +
-      '<div class="iw-drawer__foot">' +
-      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
-      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="calc-apply"><span class="ds-btn__label">Рассчитать</span></button>' +
+      '<div class="iw-editor__body">' +
+        (isAvail ? '<div class="iw-action-switch" role="tablist" aria-label="Действие">' +
+          '<button type="button" class="iw-action-switch__btn' + (c.action === 'off' ? ' active' : '') + '" data-act="calc-action" data-a="off">Исключить из продажи</button>' +
+          '<button type="button" class="iw-action-switch__btn' + (c.action === 'on' ? ' active' : '') + '" data-act="calc-action" data-a="on">Включить в продажу</button>' +
+        '</div>' : '') +
+        '<div class="iw-editor-section">' +
+          '<div class="iw-editor-section__head"><span class="iw-editor-section__title">Ценовые категории</span><span class="iw-editor-section__meta">Выбрано: ' + selectedCatsN + ' из ' + CATS.length + '</span></div>' +
+          '<div class="iw-catbox">' +
+            '<label class="iw-catrow iw-catrow--all">' +
+              '<span class="ds-checkbox ds-checkbox--m"><input class="ds-checkbox__input" type="checkbox" data-inp="calc-all-cats"' + (allCats ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
+              '<span class="iw-catrow__name">Все категории</span>' +
+              '<span class="iw-catrow__state ' + (allCats ? 'iw-state--on' : (selectedCatsN ? 'iw-state--mixed' : 'iw-state--empty')) + '">' + (allCats ? 'все' : (selectedCatsN ? 'частично' : 'ничего')) + '</span>' +
+            '</label>' + catRows +
+          '</div>' +
+          '<div class="iw-editor-hint">' + (isAvail
+            ? (c.action === 'off'
+              ? (allCats ? 'Все категории отмечены — позиция исключается из продажи во всех ценовых категориях' : (c.cats.base ? 'Исключение базовой категории не исключает остальные — отмеченные категории будут исключены' : 'Базовая категория останется в продаже — отмеченные категории будут исключены'))
+              : 'Включение вернёт выбранные категории в продажу')
+            : (c.cats.base ? 'Цена считается от текущей цены каждой выбранной категории; невыбранные категории не меняются.' : 'Базовая категория не меняется — цена считается от текущей цены отмеченных категорий.')) + '</div>' +
+        '</div>' +
+        (isAvail ? '<div class="iw-callout iw-callout--' + callout.cls + '">' + callout.text + '</div>' :
+        '<div class="iw-editor-section">' +
+          '<div class="iw-editor-section__title">Параметры расчёта</div>' +
+          '<div class="iw-calcrow"><label for="calcMarkup">Наценка / скидка</label>' +
+            '<input class="iw-input iw-input--m" id="calcMarkup" type="number" step="0.5" value="' + esc(c.markup) + '" data-inp="calc-markup">' +
+            '<select class="iw-select iw-select--s" id="calcMtype" data-inp="calc-mtype" aria-label="Единица наценки">' +
+              '<option value="percent"' + (c.mtype === 'percent' ? ' selected' : '') + '>%</option>' +
+              '<option value="sum"' + (c.mtype === 'sum' ? ' selected' : '') + '>₽</option>' +
+            '</select></div>' +
+          '<div class="iw-calcrow iw-calcrow--top"><span class="iw-calcrow__label">Округление</span><div class="iw-rounds">' +
+            roundOpt('none', 'Без округления') +
+            roundOpt('0.5', 'До 50 коп.') +
+            roundOpt('1', 'До 1 рубля') +
+            '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="n"' + (c.round === 'n' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>До <input class="iw-input iw-input--xs" type="number" min="5" max="1000" step="5" value="' + c.roundN + '" data-inp="calc-round-n"' + (c.round === 'n' ? '' : ' disabled') + '> рублей</label>' +
+          '</div></div>' +
+          '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Ячейки «Нет в продаже» не изменяются.</div>' +
+        '</div>') +
+        '<div class="iw-editor-summary" id="calcSummary">' + summary + '</div>' +
+        (c.error ? '<div class="iw-editor-error">Не удалось сохранить изменения. Повторите попытку</div>' : '') +
+      '</div>' +
+      '<div class="iw-editor__foot">' +
+        '<span class="iw-editor__note" id="calcNote">' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций') + ' · ' + selectedCatsN + ' ' + plural(selectedCatsN, 'категория', 'категории', 'категорий') + '</span>' +
+        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" type="button" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" type="button" data-act="calc-apply"' + (rows.length && selectedCatsN ? '' : ' disabled') + '><span class="ds-btn__label">' + applyLabel + '</span></button>' +
       '</div>';
   }
 
@@ -1166,31 +1431,35 @@
         render();
         toast('Набор точек «' + ds.name + '» удалён', 'delete');
         break;
-      case 'calc':
-        S.dialog = 'calc';
-        renderDialog();
+      case 'edit-menu': {
+        var menu = document.getElementById('editMenu');
+        var split = document.getElementById('editSplit');
+        if (!menu) return;
+        menu.classList.toggle('on');
+        if (split) split.querySelector('[data-act="edit-menu"]').setAttribute('aria-expanded', menu.classList.contains('on') ? 'true' : 'false');
         break;
-      case 'calc-type':
-        S.calc.type = el.getAttribute('data-t');
+      }
+      case 'calc':
+        openCalc(el.getAttribute('data-mode') || 'price');
+        break;
+      case 'calc-action':
+        S.calc.mode = 'avail';
+        S.calc.action = el.getAttribute('data-a') === 'on' ? 'on' : 'off';
+        S.calc.error = false;
         renderDialog();
         break;
       case 'calc-apply':
-        var sel = Object.keys(S.draft.sel).filter(function (k) { return S.draft.sel[k]; });
-        var v = parseFloat(String(S.calc.value).replace(',', '.')) || 0;
-        sel.forEach(function (idx) {
-          var it = S.draft.items[+idx];
-          if (!it) return;
-          var cur = priceOf(it, S.calc.cat);
-          var nv = S.calc.type === 'pct' ? cur * (1 + v / 100) : cur + v;
-          nv = round1(nv);
-          if (S.calc.round10) nv = Math.round(nv / 10) * 10;
-          S.draft.prices[key(it, S.calc.cat)] = nv;
-          S.draft.manual[key(it, S.calc.cat)] = true;
-        });
-        S.dialog = null;
-        render();
-        toast('Цены пересчитаны: ' + sel.length + ' ' + plural(sel.length, 'позиция', 'позиции', 'позиций') + ' в категории «' + catById(S.calc.cat).name + '»');
+        applyCalc();
         break;
+      case 'cell-off':
+      case 'cell-on': {
+        var parts = String(el.getAttribute('data-k')).split(':');
+        var art = parts[0], cid = parts.slice(1).join(':');
+        var item = S.draft.items.filter(function (x) { return x.a === art; })[0];
+        if (item) setOff(item, cid, el.getAttribute('data-act') === 'cell-off');
+        render();
+        break;
+      }
       case 'save-set':
         S.saveName = (S.draft.setName || 'Приказ № ' + S.draft.num) + ' — копия';
         S.saveWithPrices = true;
@@ -1202,7 +1471,9 @@
         if (!name) { toast('Укажите название набора', 'error'); return; }
         var items = S.draft.items.map(function (it) {
           var p = priceOf(it, 'base');
-          return { n: it.n, s: it.s, a: it.a, p: S.saveWithPrices ? p : it.p, kind: it.kind || 'dish' };
+          var off = {};
+          CATS.forEach(function (c) { if (isOff(it, c.id)) off[c.id] = 1; });
+          return { n: it.n, s: it.s, a: it.a, p: S.saveWithPrices ? p : it.p, kind: it.kind || 'dish', off: off };
         });
         S.sets.push({
           id: 'custom-' + S.sets.length, name: name, items: items,
@@ -1282,13 +1553,10 @@
         break;
       }
       case 'sel': S.draft.sel[el.getAttribute('data-k')] = el.checked; updateCounters(); break;
-      case 'calc-val': {
-        S.calc.value = el.value;
-        var pr = calcPreview();
-        var ex = document.getElementById('calcExample');
-        if (ex) ex.innerHTML = 'Пример: «' + esc(pr.probe ? pr.probe.n : 'позиция') + '» · ' + esc(catById(S.calc.cat).name) + ': <b>' + money(pr.oldV) + '</b> → <b>' + money(pr.newV) + '</b>';
+      case 'calc-markup':
+        S.calc.markup = el.value;
+        refreshCalcSummary();
         break;
-      }
       case 'save-name': S.saveName = el.value; break;
       case 'store-set-name': S.storeSetName = el.value; break;
     }
@@ -1298,8 +1566,18 @@
     var el = e.target;
     var k = el.getAttribute('data-inp');
     if (k === 'sel') { S.draft.sel[el.getAttribute('data-k')] = el.checked; updateCounters(); }
-    if (k === 'calc-cat') { S.calc.cat = el.value; renderDialog(); }
-    if (k === 'calc-round') { S.calc.round10 = el.checked; renderDialog(); }
+    if (k === 'calc-cat') { S.calc.cats[el.getAttribute('data-k')] = el.checked; renderDialog(); }
+    if (k === 'calc-all-cats') {
+      CATS.forEach(function (x) { S.calc.cats[x.id] = el.checked; });
+      renderDialog();
+    }
+    if (k === 'calc-round') { S.calc.round = el.value; renderDialog(); }
+    if (k === 'calc-mtype') { S.calc.mtype = el.value; renderDialog(); }
+    if (k === 'calc-round-n') {
+      var rn = Math.round((parseFloat(el.value) || 5) / 5) * 5;
+      rn = Math.min(1000, Math.max(5, rn));
+      S.calc.roundN = rn; el.value = rn; refreshCalcSummary();
+    }
     if (k === 'save-prices') { S.saveWithPrices = el.checked; }
     if (el.id === 'checkAll') {
       S.draft.items.forEach(function (_, i) { S.draft.sel[i] = el.checked; });
@@ -1349,7 +1627,13 @@
       case 'stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); break;
       case 'dialog-stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); S.storesDraft = S.draft.points.slice(); S.dialog = 'stores'; break;
       case 'prices': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
-      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.dialog = 'calc'; break;
+      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
+      case 'avail':
+      case 'avail-on':
+        S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true };
+        S.calc.mode = 'avail'; S.calc.action = name === 'avail-on' ? 'on' : 'off'; S.calc.cats = { base: true, bar: true, yandex: true };
+        if (name === 'avail-on') { S.draft.items.slice(0, 3).forEach(function (it) { setOff(it, 'base', true); }); }
+        S.dialog = 'calc'; break;
       case 'save-set': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.saveName = 'Зимнее меню — копия'; S.dialog = 'save-set'; break;
       case 'save-points':
         S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = presetPoints('msk').slice(0, 5);
