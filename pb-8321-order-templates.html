@@ -95,12 +95,20 @@
   .iw-cell--nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .iw-link { color: var(--ds-color-text-accent); background: none; border: 0; padding: 0; font-family: var(--ds-typography-font-family-family); font-size: inherit; cursor: pointer; }
   .iw-link:hover { text-decoration: underline; }
-  .iw-tbl--orders .iw-tbl__head, .iw-tbl--orders .iw-row { grid-template-columns: 60px 104px 104px minmax(150px, 1.3fr) minmax(104px, .9fr) 72px 112px minmax(116px, .85fr); }
+  .iw-tbl--orders .iw-tbl__head, .iw-tbl--orders .iw-row { grid-template-columns: 60px 104px 104px minmax(150px, 1.2fr) minmax(104px, .8fr) 72px 112px minmax(146px, .9fr); }
   .iw-tbl--orders .iw-cell, .iw-tbl--orders .iw-tbl__head > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .iw-tbl--sets .iw-tbl__head, .iw-tbl--sets .iw-row { grid-template-columns: minmax(174px, 1.5fr) 84px 66px 60px 72px 84px 140px 158px; }
+  .iw-tbl--sets .iw-tbl__head, .iw-tbl--sets .iw-row { grid-template-columns: minmax(150px, 1fr) 76px 54px 48px 62px 90px 140px 237px; }
   .iw-tbl--sets .iw-tbl__head > *, .iw-tbl--sets .iw-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iw-tbl--sets .iw-cell { padding-left: 8px; padding-right: 8px; }
+  .iw-cell--setname { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; line-height: 18px; }
+  .iw-setmeta { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .iw-tbl--prices .iw-tbl__head, .iw-tbl--prices .iw-row { grid-template-columns: 40px 36px minmax(240px, 1.8fr) 72px 104px 96px repeat(3, minmax(92px, 1fr)); }
   .iw-tbl--prices .iw-cell, .iw-tbl--prices .iw-tbl__head > * { min-width: 0; }
+  .iw-cell--actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .iw-iconbtn { width: 32px; height: 32px; border: 0; border-radius: var(--ds-radius-1x); background: transparent; color: var(--ds-color-text-secondary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .iw-iconbtn:hover { background: var(--ds-color-surface-default-variant); color: var(--ds-color-text-primary); }
+  .iw-iconbtn .material-icons { font-size: 20px; }
+  .iw-newset-types { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-height: 40px; }
   .iw-tbl--prices .iw-cell--nowrap { text-overflow: ellipsis; }
   @media (max-width: 1400px) {
     .iw-title { font-size: 20px; line-height: 28px; }
@@ -596,8 +604,8 @@
     var tab = S.tab === 'sets' ? 'sets' : 'list';
     var head = '<div class="iw-head"><div class="iw-head__row">' +
       '<h1 class="iw-title">Приказы об изменении прейскуранта</h1>' +
-      '<div class="iw-head__actions">' + searchHTML('q', S.q, 'Номер, шаблон, автор') +
-      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Создать приказ</span></button>' +
+      '<div class="iw-head__actions">' + (tab === 'sets' ? searchHTML('setsQ', S.setsQ, 'Название или метка') : searchHTML('q', S.q, 'Номер, шаблон, автор')) +
+      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="' + (tab === 'sets' ? 'new-set' : 'new') + '"><span class="ds-btn__label">' + (tab === 'sets' ? 'Создать шаблон' : 'Создать приказ') + '</span></button>' +
       '</div></div>' +
       tabsHTML([{ id: 'list', label: 'Приказы' }, { id: 'sets', label: 'Шаблоны' }], tab, 'tab-orders') +
       '</div>';
@@ -622,7 +630,7 @@
     }).join('') + '</div>';
 
     var table = '<div class="iw-tbl iw-tbl--orders"><div class="iw-tbl__head">' +
-      ['№', 'Дата начала', 'Дата окончания', 'Набор', 'Рестораны', 'Позиций', 'Статус', 'Автор'].map(function (h, i) {
+      ['№', 'Дата начала', 'Дата окончания', 'Шаблон', 'Рестораны', 'Позиций', 'Статус', 'Автор'].map(function (h, i) {
         return '<div class="ds-table-header-cell"' + (i === 5 ? ' style="justify-content:flex-end"' : '') + '>' + h + '</div>';
       }).join('') + '</div>' +
       rows.map(function (o) {
@@ -638,10 +646,10 @@
           '</div>';
       }).join('') + '</div>';
 
-    if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">receipt_long</span><h3>Приказов нет</h3><p>Измените поиск или создайте приказ из набора позиций.</p></div>';
+    if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">receipt_long</span><h3>Приказов нет</h3><p>Измените поиск или создайте приказ из шаблона.</p></div>';
 
     return '<div class="iw-main">' + banners +
-      '<div class="iw-toolbar"><span class="iw-hint">Приказ задаёт цены на дату начала. Состав берётся из набора, рестораны выбираются в приказе.</span>' +
+      '<div class="iw-toolbar"><span class="iw-hint">Приказ задаёт цены на дату начала. Состав берётся из шаблона, рестораны выбираются в приказе.</span>' +
       '<span class="iw-toolbar__right"><span class="iw-hint">Найдено: ' + rows.length + '</span></span></div>' +
       table +
       '</div>' +
@@ -688,20 +696,19 @@
       rows.map(function (s) {
         var m = TMETA[s.id] || { type: 'new', mods: [] };
         return '<div class="iw-row" data-act="open-set" data-id="' + s.id + '">' +
-          '<div class="iw-cell" title="' + esc(s.name + (setTags(s) ? ' · ' + ((TMETA[s.id] || {}).tags || []).join(', ') : '')) + '"><span class="iw-link">' + esc(s.name) + '</span></div>' +
+          '<div class="iw-cell iw-cell--setname" title="' + esc(s.name + (setTags(s) ? ' · ' + ((TMETA[s.id] || {}).tags || []).join(', ') : '')) + '"><span class="iw-link">' + esc(s.name) + '</span>' + (setTags(s) ? '<span class="iw-setmeta">' + esc(((TMETA[s.id] || {}).tags || []).join(' · ')) + '</span>' : '') + '</div>' +
           '<div class="iw-cell iw-cell--muted">' + (TYPE_LABEL[m.type] || 'Новинки') + '</div>' +
           '<div class="iw-cell iw-cell--num">' + s.items.length + '</div>' +
           '<div class="iw-cell iw-cell--num">' + (m.mods ? m.mods.length : 0) + '</div>' +
           '<div class="iw-cell iw-cell--num">' + (s.orders || 1) + ' раз</div>' +
           '<div class="iw-cell iw-cell--muted">' + esc(s.used) + '</div>' +
           '<div class="iw-cell iw-cell--muted iw-cell--nowrap">' + esc(s.author) + '</div>' +
-          '<div class="iw-cell" style="justify-content:flex-end"><button class="ds-btn ds-btn--s ds-btn--accent ds-btn--outlined" data-act="from-set" data-id="' + s.id + '"><span class="ds-btn__label">Создать приказ</span></button></div>' +
+          '<div class="iw-cell iw-cell--actions"><button class="ds-btn ds-btn--s ds-btn--accent ds-btn--outlined" data-act="from-set" data-id="' + s.id + '"><span class="ds-btn__label">Создать приказ</span></button><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" data-act="del-set" data-id="' + s.id + '"><span class="ds-btn__label">Удалить</span></button></div>' +
           '</div>';
       }).join('') + '</div>';
     if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">search_off</span><h3>Ничего не найдено</h3><p>Измените фильтр или название шаблона.</p></div>';
     return '<div class="iw-main"><div class="iw-toolbar">' +
-      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, цены и доступность. Даты и рестораны задаются при применении. Всего шаблонов: <b>' + S.sets.length + '</b>.</span>' +
-      '<span class="iw-toolbar__right">' + searchHTML('setsQ', S.setsQ, 'Название или метка') + '</span></div>' +
+      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, цены и доступность. Даты и рестораны задаются при применении. Всего шаблонов: <b>' + S.sets.length + '</b>.</span></div>' +
       chipsRow() + table + '</div>';
   }
 
@@ -718,6 +725,7 @@
       '<h1 class="iw-title" style="margin-left:8px">Шаблон «' + esc(set.name) + '»</h1>' +
       '<span class="ds-status ds-status--neutral ds-status--filled" style="margin-left:8px"><span class="ds-status__label">Шаблон</span></span>' +
       '<div class="iw-head__actions">' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="set-props"><span class="ds-btn__label">Свойства</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="from-set" data-id="' + esc(set.id) + '"><span class="ds-btn__label">Создать приказ</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-set-draft"><span class="ds-btn__label">Сохранить</span></button>' +
       '</div></div></div>';
@@ -894,6 +902,9 @@
     ov.className = 'iw-overlay' + (isCalc ? ' iw-overlay--drawer' : '');
     dlg.className = isCalc ? 'iw-drawer iw-editor' : 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' ? ' iw-dialog--wide' : '');
     if (S.dialog === 'new') dlg.innerHTML = dialogNew();
+    else if (S.dialog === 'new-set') dlg.innerHTML = dialogNewSet();
+    else if (S.dialog === 'del-set') dlg.innerHTML = dialogDelSet();
+    else if (S.dialog === 'set-props') dlg.innerHTML = dialogSetProps();
     else if (S.dialog === 'pick') dlg.innerHTML = dialogPick();
     else if (S.dialog === 'stores') dlg.innerHTML = dialogStores();
     else if (S.dialog === 'nomen') dlg.innerHTML = dialogNomen();
@@ -927,6 +938,47 @@
       }).join('') + '</div></div>' +
       dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
         '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new-next"><span class="ds-btn__label">' + (S.newMode === 'set' ? 'Выбрать шаблон' : 'Создать') + '</span></button>');
+  }
+
+  function dialogNewSet() {
+    var types = [{ id: 'new', label: 'Новинки' }, { id: 'price', label: 'Изменение цен' }];
+    return dlgHead('Новый шаблон', 'Шаблон — заготовка приказа: состав, цены и доступность') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-field"><label class="iw-label" for="newSetName">Название шаблона</label><input class="iw-input" id="newSetName" type="text" placeholder="Например, Зимнее меню" value="' + esc(S.newSetName || '') + '" data-inp="new-set-name"><span class="iw-support">Так шаблон будет называться в списке и при создании приказа</span></div>' +
+      '<div class="iw-field"><span class="iw-label">Тип шаблона</span><div class="iw-newset-types">' +
+      types.map(function (t) {
+        return '<label class="ds-radio"><input class="ds-radio__input" type="radio" name="newsettype" data-act="new-set-type" data-id="' + t.id + '"' + (S.newSetType === t.id ? ' checked' : '') + '><span class="ds-radio__box"></span><span>' + t.label + '</span></label>';
+      }).join('') + '</div><span class="iw-support">Тип нужен для фильтра в списке шаблонов</span></div>' +
+      '<div class="iw-field"><label class="iw-label" for="newSetTags">Метки</label><input class="iw-input" id="newSetTags" type="text" placeholder="Например, лето, кофе" value="' + esc(S.newSetTags || '') + '" data-inp="new-set-tags"><span class="iw-support">Необязательно. Несколько меток — через запятую</span></div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="create-set"><span class="ds-btn__label">Создать шаблон</span></button>');
+  }
+
+  function dialogSetProps() {
+    var types = [{ id: 'new', label: 'Новинки' }, { id: 'price', label: 'Цены' }];
+    return dlgHead('Свойства шаблона', 'Название, тип и метки видны в списке шаблонов') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-field"><label class="iw-label" for="propsName">Название шаблона</label><input class="iw-input" id="propsName" type="text" value="' + esc(S.propsName || '') + '" data-inp="props-name"></div>' +
+      '<div class="iw-field"><span class="iw-label">Тип шаблона</span><div class="iw-newset-types">' +
+      types.map(function (t) {
+        return '<label class="ds-radio"><input class="ds-radio__input" type="radio" name="propstype" data-act="props-type" data-id="' + t.id + '"' + (S.propsType === t.id ? ' checked' : '') + '><span class="ds-radio__box"></span><span>' + t.label + '</span></label>';
+      }).join('') + '</div></div>' +
+      '<div class="iw-field"><label class="iw-label" for="propsTags">Метки</label><input class="iw-input" id="propsTags" type="text" placeholder="Например, лето, кофе" value="' + esc(S.propsTags || '') + '" data-inp="props-tags"><span class="iw-support">Несколько меток — через запятую. По меткам ищут в списке шаблонов</span></div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-props"><span class="ds-btn__label">Сохранить</span></button>');
+  }
+
+  function dialogDelSet() {
+    var set = findSet(S.delId);
+    var name = set ? set.name : '';
+    return dlgHead('Удалить шаблон?', 'Шаблон «' + name + '» исчезнет из списка. Приказы, созданные по нему, останутся.') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-hint" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">Состав, цены и доступность шаблона будут удалены. Восстановить шаблон можно будет только вручную.</div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--negative ds-btn--filled" data-act="confirm-del-set"><span class="ds-btn__label">Удалить</span></button>');
   }
 
   function dialogPick() {
@@ -1231,6 +1283,11 @@
     return dlgHead('Сохранить как шаблон', 'Состав приказа станет шаблоном для следующих приказов') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
       '<div class="iw-field"><label class="iw-label" for="saveName">Название шаблона</label><input class="iw-input" id="saveName" type="text" value="' + esc(S.saveName) + '" data-inp="save-name"><span class="iw-support">Так шаблон будет называться в списке и при создании приказа</span></div>' +
+      '<div class="iw-field"><span class="iw-label">Тип шаблона</span><div class="iw-newset-types">' +
+      [{ id: 'new', label: 'Новинки' }, { id: 'price', label: 'Цены' }].map(function (t) {
+        return '<label class="ds-radio"><input class="ds-radio__input" type="radio" name="savetype" data-act="save-type" data-id="' + t.id + '"' + (S.saveType === t.id ? ' checked' : '') + '><span class="ds-radio__box"></span><span>' + t.label + '</span></label>';
+      }).join('') + '</div></div>' +
+      '<div class="iw-field"><label class="iw-label" for="saveTags">Метки</label><input class="iw-input" id="saveTags" type="text" placeholder="Например, лето, кофе" value="' + esc(S.saveTags || '') + '" data-inp="save-tags"><span class="iw-support">Необязательно. Несколько меток — через запятую</span></div>' +
       '<label class="iw-pick-row" style="border:0;padding:0"><span class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="savePrices" data-inp="save-prices"' + (S.saveWithPrices ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
       '<span class="iw-pick-row__main"><span>Сохранить цены вместе с составом</span><span class="iw-pick-row__meta">Если снять — в шаблоне останется только состав, цены посчитаются по категориям</span></span></label>' +
       '<div class="iw-hint" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">В шаблон не попадут даты и рестораны: ' + (d.points.length) + ' ' + plural(d.points.length, 'точка', 'точки', 'точек') + ' останутся только в этом приказе.</div>' +
@@ -1269,7 +1326,7 @@
     var exists = S.orders.some(function (o) { return o.num === d.num; });
     var row = {
       num: d.num, status: d.status, from: fmtDate(d.from), to: fmtDate(d.to),
-      set: d.setName || 'Без набора', points: d.pointsLabel || (d.points.length + ' ' + plural(d.points.length, 'точка', 'точки', 'точек')),
+      set: d.setName || 'Без шаблона', points: d.pointsLabel || (d.points.length + ' ' + plural(d.points.length, 'точка', 'точки', 'точек')),
       items: d.items.length, author: 'Максим Яричевский', created: '13.11.2026'
     };
     if (exists) S.orders = S.orders.map(function (o) { return o.num === d.num ? row : o; });
@@ -1279,7 +1336,7 @@
     var d = S.draft, errs = [];
     if (!/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) errs.push({ msg: 'Укажите дату начала в формате дд.мм.гггг — без неё приказ не подействует ни на одну точку.', tab: 'info' });
     if (!d.points.length) errs.push({ msg: 'Выберите хотя бы один ресторан: приказ без точек не проводится.', tab: 'stores' });
-    if (!d.items.length) errs.push({ msg: 'В приказе нет позиций — добавьте состав из набора или категории.', tab: 'prices' });
+    if (!d.items.length) errs.push({ msg: 'В приказе нет позиций — добавьте состав из шаблона или категории.', tab: 'prices' });
     return errs;
   }
   function conflictOrder() {
@@ -1310,6 +1367,12 @@
     S.proveAnyway = false;
     S.draft.status = 'proveden';
     S.draft.pointsLabel = S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек');
+    var usedSet = findSet(S.draft.setId);
+    if (usedSet) {
+      usedSet.orders = (usedSet.orders || 0) + 1;
+      usedSet.used = fmtDate(S.draft.from);
+      usedSet.scope = S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек');
+    }
     addOrderToList();
     S.view = 'orders'; S.tab = 'list'; S.errors = [];
     render();
@@ -1356,6 +1419,67 @@
         S.dialog = 'new';
         renderDialog();
         break;
+      case 'new-set':
+        S.newSetName = '';
+        S.newSetType = 'new';
+        S.dialog = 'new-set';
+        renderDialog();
+        break;
+      case 'new-set-type':
+        S.newSetType = id;
+        renderDialog();
+        break;
+      case 'create-set':
+        var setName = (S.newSetName || '').trim();
+        if (!setName) { toast('Укажите название шаблона', 'error'); return; }
+        var newId = 'tpl-' + Date.now();
+        S.sets.unshift({ id: newId, name: setName, items: [], scope: 'Не применялся', used: '—', author: 'Вы', orders: 0 });
+        TMETA[newId] = { type: S.newSetType, tags: (S.newSetTags || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean), rule: 0, mods: [] };
+        S.dialog = null;
+        openSetEdit(newId);
+        toast('Шаблон «' + setName + '» создан');
+        break;
+      case 'del-set':
+        S.delId = id;
+        S.dialog = 'del-set';
+        renderDialog();
+        break;
+      case 'set-props':
+        var propsSet = findSet(S.setId);
+        var propsMeta = TMETA[S.setId] || { type: 'new', tags: [] };
+        S.propsName = propsSet ? propsSet.name : '';
+        S.propsType = propsMeta.type || 'new';
+        S.propsTags = (propsMeta.tags || []).join(', ');
+        S.dialog = 'set-props';
+        renderDialog();
+        break;
+      case 'props-type':
+        S.propsType = id;
+        renderDialog();
+        break;
+      case 'save-props':
+        var nextName = (S.propsName || '').trim();
+        if (!nextName) { toast('Укажите название шаблона', 'error'); return; }
+        var editSet = findSet(S.setId);
+        if (editSet) editSet.name = nextName;
+        TMETA[S.setId] = TMETA[S.setId] || { type: 'new', tags: [], mods: [] };
+        TMETA[S.setId].type = S.propsType;
+        TMETA[S.setId].tags = (S.propsTags || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        S.dialog = null;
+        render();
+        toast('Свойства шаблона сохранены');
+        break;
+      case 'confirm-del-set':
+        var del = findSet(S.delId);
+        if (!del) { S.dialog = null; renderDialog(); return; }
+        var delName = del.name, wasOpen = S.view === 'set-edit' && S.setId === del.id;
+        S.sets = S.sets.filter(function (x) { return x.id !== del.id; });
+        delete TMETA[del.id];
+        S.dialog = null;
+        S.delId = null;
+        if (wasOpen) backToSets(); else render();
+        toast('Шаблон «' + delName + '» удалён');
+        break;
       case 'new-mode':
         S.newMode = id;
         renderDialog();
@@ -1377,7 +1501,7 @@
           S.draft.items.forEach(function (i) { have[i.a] = 1; });
           set.items.forEach(function (i) { if (!have[i.a]) S.draft.items.push({ n: i.n, s: i.s, a: i.a, p: i.p }); });
           S.draft.comment = S.draft.comment || ('Состав из шаблона «' + set.name + '»');
-          toast('Добавлено позиций: ' + set.items.length + ' из набора «' + set.name + '»');
+          toast('Добавлено позиций: ' + set.items.length + ' из шаблона «' + set.name + '»');
           S.pickMode = null;
           render();
         } else if (set) openOrder(set);
@@ -1533,29 +1657,36 @@
       case 'save-set':
         S.saveName = (S.draft.setName || 'Приказ № ' + S.draft.num) + ' — копия';
         S.saveWithPrices = true;
+        S.saveType = 'price';
+        S.saveTags = '';
         S.dialog = 'save-set';
+        renderDialog();
+        break;
+      case 'save-type':
+        S.saveType = id;
         renderDialog();
         break;
       case 'save-set-apply':
         var name = (S.saveName || '').trim();
-        if (!name) { toast('Укажите название набора', 'error'); return; }
+        if (!name) { toast('Укажите название шаблона', 'error'); return; }
         var items = S.draft.items.map(function (it) {
           var p = priceOf(it, 'base');
           var off = {};
           CATS.forEach(function (c) { if (isOff(it, c.id)) off[c.id] = 1; });
           return { n: it.n, s: it.s, a: it.a, p: S.saveWithPrices ? p : it.p, kind: it.kind || 'dish', off: off };
         });
+        var customId = 'custom-' + S.sets.length;
         S.sets.push({
-          id: 'custom-' + S.sets.length, name: name, items: items,
+          id: customId, name: name, items: items,
           scope: S.draft.points.length ? S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек') : 'Не применялся',
           used: '13.11.2026', author: 'Максим Яричевский'
         });
-        TMETA['custom-' + (S.sets.length - 1)] = { type: 'new', tags: ['Свой'], rule: S.draft.rule || 0, mods: S.draft.items.filter(function (x) { return x.kind === 'mod'; }).map(function (x) { return { n: x.n, p: x.p }; }) };
+        TMETA[customId] = { type: S.saveType || 'price', tags: (S.saveTags || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean), rule: S.draft.rule || 0, mods: S.draft.items.filter(function (x) { return x.kind === 'mod'; }).map(function (x) { return { n: x.n, p: x.p }; }) };
         S.dialog = null;
         S.emptySets = false;
         S.view = 'orders'; S.tab = 'sets';
         render();
-        toast('Набор «' + name + '» сохранён');
+        toast('Шаблон «' + name + '» сохранён');
         break;
       case 'save-draft':
         saveDraft();
@@ -1628,6 +1759,12 @@
         refreshCalcSummary();
         break;
       case 'save-name': S.saveName = el.value; break;
+      case 'new-set-name': S.newSetName = el.value; break;
+      case 'new-set-tags': S.newSetTags = el.value; break;
+      case 'props-name': S.propsName = el.value; break;
+      case 'props-tags': S.propsTags = el.value; break;
+      case 'save-type': S.saveType = el.value; break;
+      case 'save-tags': S.saveTags = el.value; break;
       case 'store-set-name': S.storeSetName = el.value; break;
     }
   });
