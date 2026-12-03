@@ -104,6 +104,8 @@
   .iw-cell--setname { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; line-height: 18px; }
   .iw-setmeta { font-size: 12px; line-height: 16px; color: var(--ds-color-text-secondary); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .iw-tbl--prices .iw-tbl__head, .iw-tbl--prices .iw-row { grid-template-columns: 40px 36px minmax(240px, 1.8fr) 72px 104px 96px repeat(3, minmax(92px, 1fr)); }
+  .iw-tbl--prices .iw-tbl__head { grid-template-rows: 40px 40px; }
+  .iw-tbl--prices .iw-tbl__head .iw-cat { border-bottom: 0; }
   .iw-tbl--prices .iw-cell, .iw-tbl--prices .iw-tbl__head > * { min-width: 0; }
   .iw-cell--actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .iw-iconbtn { width: 32px; height: 32px; border: 0; border-radius: var(--ds-radius-1x); background: transparent; color: var(--ds-color-text-secondary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -134,13 +136,15 @@
   .iw-source-option__title { display: block; font-weight: 500; }
   .iw-source-option__meta { display: block; color: var(--ds-color-text-secondary); font-size: 12px; line-height: 16px; margin-top: 2px; }
   .iw-copy-preview { border: 1px solid var(--ds-color-stroke-default); border-radius: var(--ds-radius-2x); overflow: hidden; }
-  .iw-copy-row { display: grid; grid-template-columns: minmax(0, 1.5fr) 108px repeat(3, minmax(68px, 1fr)); align-items: center; font-size: 13px; line-height: 18px; }
+  .iw-copy-row { display: grid; grid-template-columns: minmax(0, 2fr) 104px repeat(3, minmax(60px, 1fr)); align-items: center; font-size: 13px; line-height: 18px; }
   .iw-copy-row > div { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--ds-color-table-row-content-border-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .iw-copy-row > div:first-child { text-align: left; }
+  .iw-copy-row > div:first-child { text-align: left; white-space: normal; }
   .iw-copy-row:last-child > div { border-bottom: 0; }
   .iw-copy-row--head { background: var(--ds-color-table-cell-header-default-background); color: var(--ds-color-text-secondary); font-size: 12px; font-weight: 500; }
   .iw-copy-row--head > div { border-bottom: 1px solid var(--ds-color-stroke-default); }
   .iw-copy-miss { color: var(--ds-color-text-negative); }
+  .iw-copy-cell--off { color: var(--ds-color-text-negative); font-size: 12px; }
+  .iw-copy-cell--missing { color: var(--ds-color-text-secondary); }
 
   /* Подвал */
   .iw-foot { flex: none; display: flex; align-items: center; gap: 20px; padding: 8px 24px; border-top: 1px solid var(--ds-color-stroke-default); background: var(--ds-color-surface-default); }
@@ -1882,6 +1886,948 @@
       "author": "Юлия Тарабарова",
       "created": "12.03.2026"
     }
+  ],
+  "orderSources": [
+    {
+      "num": 124,
+      "from": "02.10.2026",
+      "set": "Зимнее меню",
+      "points": "Вся сеть",
+      "items": [
+        {
+          "n": "Латте Шампань",
+          "s": "300мл",
+          "a": "901506024815",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Капучино Пахлава",
+          "s": "300мл",
+          "a": "901506024818",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Раф Фо с креветками",
+          "s": "300мл",
+          "a": "901506024821",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Раф Кленовый пекан",
+          "s": "300мл",
+          "a": "901506024824",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Латте Шампань",
+          "s": "400мл",
+          "a": "901506024816",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Капучино Пахлава",
+          "s": "400мл",
+          "a": "901506024819",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Раф Фо с креветками",
+          "s": "400мл",
+          "a": "901506024822",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Раф Кленовый пекан",
+          "s": "400мл",
+          "a": "901506024825",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Латте Шампань",
+          "s": "600мл",
+          "a": "901506024817",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Капучино Пахлава",
+          "s": "600мл",
+          "a": "901506024820",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Раф Кленовый пекан",
+          "s": "600мл",
+          "a": "901506024826",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Раф Фо с креветками",
+          "s": "600мл",
+          "a": "901506024823",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Айс Бабл-Ти Тропический фрукт",
+          "s": "500мл",
+          "a": "901506024857",
+          "p": 319,
+          "kind": "dish",
+          "prices": {
+            "base": 329,
+            "bar": 379,
+            "yandex": 0
+          }
+        },
+        {
+          "n": "Бабл-Ти Тропический фрукт",
+          "s": "500мл",
+          "a": "901506024855",
+          "p": 219,
+          "kind": "dish",
+          "prices": {
+            "base": 229,
+            "bar": 264,
+            "yandex": 202
+          }
+        },
+        {
+          "n": "Айс Бабл-Ти Шоколад-карамель",
+          "s": "500мл",
+          "a": "901506024863",
+          "p": 319,
+          "kind": "dish",
+          "prices": {
+            "base": 329,
+            "bar": 379,
+            "yandex": 292
+          }
+        },
+        {
+          "n": "Бабл-Ти Шоколад-карамель",
+          "s": "500мл",
+          "a": "901506024862",
+          "p": 169,
+          "kind": "dish",
+          "prices": {}
+        },
+        {
+          "n": "Айс Бабл-Ти Вишня",
+          "s": "500мл",
+          "a": "901506024861",
+          "p": 319,
+          "kind": "dish",
+          "prices": {
+            "base": 329,
+            "bar": 379
+          },
+          "off": {
+            "yandex": 1
+          }
+        },
+        {
+          "n": "Бабл-Ти Вишня",
+          "s": "500мл",
+          "a": "901506024860",
+          "p": 189,
+          "kind": "dish",
+          "prices": {
+            "base": 199,
+            "bar": 229,
+            "yandex": 175
+          }
+        },
+        {
+          "n": "Черная Ходзича латте",
+          "s": "200мл",
+          "a": "901506024811",
+          "p": 259,
+          "kind": "dish",
+          "prices": {
+            "base": 269,
+            "bar": 310,
+            "yandex": 238
+          }
+        },
+        {
+          "n": "Зеленая матча латте",
+          "s": "200мл",
+          "a": "901506024844",
+          "p": 259,
+          "kind": "dish",
+          "prices": {
+            "base": 269,
+            "bar": 310,
+            "yandex": 238
+          }
+        },
+        {
+          "n": "Черная Ходзича латте",
+          "s": "300мл",
+          "a": "901506024812",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Зеленая матча латте",
+          "s": "300мл",
+          "a": "901506024845",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Глинтвейн",
+          "s": "300мл",
+          "a": "901506024848",
+          "p": 189,
+          "kind": "dish",
+          "prices": {
+            "base": 199,
+            "bar": 229,
+            "yandex": 175
+          }
+        },
+        {
+          "n": "Пунш Манго-маракуйя",
+          "s": "300мл",
+          "a": "901506024851",
+          "p": 219,
+          "kind": "dish",
+          "prices": {
+            "base": 229,
+            "bar": 264,
+            "yandex": 202
+          }
+        },
+        {
+          "n": "Черная Ходзича латте",
+          "s": "400мл",
+          "a": "901506024813",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Зеленая матча латте",
+          "s": "400мл",
+          "a": "901506024846",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Глинтвейн",
+          "s": "400мл",
+          "a": "901506024849",
+          "p": 199,
+          "kind": "dish",
+          "prices": {
+            "base": 209,
+            "bar": 241,
+            "yandex": 184
+          }
+        },
+        {
+          "n": "Пунш Манго-маракуйя",
+          "s": "400мл",
+          "a": "901506024852",
+          "p": 189,
+          "kind": "dish",
+          "prices": {
+            "base": 199,
+            "bar": 229,
+            "yandex": 175
+          }
+        },
+        {
+          "n": "Черная Ходзича латте",
+          "s": "600мл",
+          "a": "901506024814",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Зеленая матча латте",
+          "s": "600мл",
+          "a": "901506024847",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Глинтвейн",
+          "s": "600мл",
+          "a": "901506024850",
+          "p": 209,
+          "kind": "dish",
+          "prices": {
+            "base": 219,
+            "bar": 252,
+            "yandex": 193
+          }
+        },
+        {
+          "n": "Пунш Манго-маракуйя",
+          "s": "600мл",
+          "a": "901506024853",
+          "p": 199,
+          "kind": "dish",
+          "prices": {
+            "base": 209,
+            "bar": 241,
+            "yandex": 184
+          }
+        }
+      ]
+    },
+    {
+      "num": 123,
+      "from": "14.03.2026",
+      "set": "Весеннее меню ОРС",
+      "points": "Вся сеть",
+      "items": [
+        {
+          "n": "Айс-Латте Бисквитный рулет",
+          "s": "400мл",
+          "a": "901506025324",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс-Латте Бисквитный рулет",
+          "s": "600мл",
+          "a": "901506025325",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Латте Бисквитный рулет",
+          "s": "300мл",
+          "a": "901506025320",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Латте Бисквитный рулет",
+          "s": "400мл",
+          "a": "901506025321",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Латте Бисквитный рулет",
+          "s": "600мл",
+          "a": "901506025322",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Айс-Латте Курабье-малина",
+          "s": "400мл",
+          "a": "901506025311",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс-Латте Курабье-малина",
+          "s": "600мл",
+          "a": "901506025312",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Латте Курабье-малина",
+          "s": "300мл",
+          "a": "901506025299",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Латте Курабье-малина",
+          "s": "400мл",
+          "a": "901506025301",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Латте Курабье-малина",
+          "s": "600мл",
+          "a": "901506025303",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Айс Кола Вишня-Кофе-Коллаген",
+          "s": "400мл",
+          "a": "901506025348",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Кола Вишня-Кофе-Коллаген",
+          "s": "600мл",
+          "a": "901506025349",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Кола Вишня-Кофе-Коллаген",
+          "s": "300мл",
+          "a": "901506025346",
+          "p": 189,
+          "kind": "dish",
+          "prices": {
+            "base": 199,
+            "bar": 229,
+            "yandex": 175
+          }
+        },
+        {
+          "n": "Кола Вишня-Кофе-Коллаген",
+          "s": "400мл",
+          "a": "901506025345",
+          "p": 169,
+          "kind": "dish",
+          "prices": {
+            "base": 179,
+            "bar": 206,
+            "yandex": 157
+          }
+        },
+        {
+          "n": "Кола Вишня-Кофе-Коллаген",
+          "s": "600мл",
+          "a": "901506025347",
+          "p": 149,
+          "kind": "dish",
+          "prices": {
+            "base": 159,
+            "bar": 183,
+            "yandex": 139
+          }
+        },
+        {
+          "n": "Айс Матча Кокосовая вода-Убе",
+          "s": "400мл",
+          "a": "901506025362",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Матча Кокосовая вода-Убе",
+          "s": "600мл",
+          "a": "901506025363",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Матча Кокосовая вода-Убе",
+          "s": "300мл",
+          "a": "901506025352",
+          "p": 189,
+          "kind": "dish",
+          "prices": {
+            "base": 199,
+            "bar": 229,
+            "yandex": 175
+          }
+        },
+        {
+          "n": "Матча Кокосовая вода-Убе",
+          "s": "400мл",
+          "a": "901506025353",
+          "p": 149,
+          "kind": "dish",
+          "prices": {
+            "base": 159,
+            "bar": 183,
+            "yandex": 139
+          }
+        },
+        {
+          "n": "Матча Кокосовая вода-Убе",
+          "s": "600мл",
+          "a": "901506025354",
+          "p": 169,
+          "kind": "dish",
+          "prices": {
+            "base": 179,
+            "bar": 206,
+            "yandex": 157
+          }
+        },
+        {
+          "n": "Тизан Лимонный пай с шиповником",
+          "s": "400мл",
+          "a": "901506025418",
+          "p": 209,
+          "kind": "dish",
+          "prices": {
+            "base": 219,
+            "bar": 252,
+            "yandex": 193
+          }
+        },
+        {
+          "n": "Тизан Лимонный пай с шиповником",
+          "s": "600мл",
+          "a": "901506025419",
+          "p": 219,
+          "kind": "dish",
+          "prices": {
+            "base": 229,
+            "bar": 264,
+            "yandex": 202
+          }
+        },
+        {
+          "n": "Айс Вишневый Латте",
+          "s": "400мл",
+          "a": "901506025441",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Вишневый Латте",
+          "s": "600мл",
+          "a": "901506025442",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Вишневый Латте",
+          "s": "300мл",
+          "a": "901506025437",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Вишневый Латте",
+          "s": "400мл",
+          "a": "901506025438",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Вишневый Латте",
+          "s": "600мл",
+          "a": "901506025439",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Латте Ореховое удовольствие",
+          "s": "300мл",
+          "a": "901506024512",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Латте Ореховое удовольствие",
+          "s": "400мл",
+          "a": "901506025421",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Латте Ореховое удовольствие",
+          "s": "600мл",
+          "a": "901506025422",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Айс Латте Ореховое удовольствие",
+          "s": "400мл",
+          "a": "901506025424",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Латте Ореховое удовольствие",
+          "s": "600мл",
+          "a": "901506025425",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Айс Раф сливочный",
+          "s": "400мл",
+          "a": "901506025403",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Раф сливочный",
+          "s": "600мл",
+          "a": "901506025404",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Раф сливочный",
+          "s": "200мл",
+          "a": "901506025398",
+          "p": 259,
+          "kind": "dish",
+          "prices": {
+            "base": 269,
+            "bar": 310,
+            "yandex": 238
+          }
+        },
+        {
+          "n": "Раф сливочный",
+          "s": "300мл",
+          "a": "901506025399",
+          "p": 239,
+          "kind": "dish",
+          "prices": {
+            "base": 249,
+            "bar": 287,
+            "yandex": 220
+          }
+        },
+        {
+          "n": "Раф сливочный",
+          "s": "400мл",
+          "a": "901506025400",
+          "p": 269,
+          "kind": "dish",
+          "prices": {
+            "base": 279,
+            "bar": 321,
+            "yandex": 247
+          }
+        },
+        {
+          "n": "Раф сливочный",
+          "s": "600мл",
+          "a": "901506025401",
+          "p": 329,
+          "kind": "dish",
+          "prices": {
+            "base": 339,
+            "bar": 390,
+            "yandex": 301
+          }
+        },
+        {
+          "n": "Айс Черная Ходзича латте",
+          "s": "400мл",
+          "a": "901506025406",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Черная Ходзича латте",
+          "s": "600мл",
+          "a": "901506025407",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Айс Зеленая матча латте",
+          "s": "400мл",
+          "a": "901506025409",
+          "p": 289,
+          "kind": "dish",
+          "prices": {
+            "base": 299,
+            "bar": 344,
+            "yandex": 265
+          }
+        },
+        {
+          "n": "Айс Зеленая матча латте",
+          "s": "600мл",
+          "a": "901506025410",
+          "p": 349,
+          "kind": "dish",
+          "prices": {
+            "base": 359,
+            "bar": 413,
+            "yandex": 319
+          }
+        },
+        {
+          "n": "Айс Бабл-Ти Вишня",
+          "s": "500мл",
+          "a": "901506024861",
+          "p": 305,
+          "kind": "dish",
+          "prices": {
+            "base": 315,
+            "bar": 363
+          },
+          "off": {
+            "yandex": 1
+          }
+        },
+        {
+          "n": "Айс Бабл-Ти Тропический фрукт",
+          "s": "500мл",
+          "a": "901506024857",
+          "p": 305,
+          "kind": "dish",
+          "prices": {
+            "base": 315,
+            "bar": 363,
+            "yandex": 0
+          }
+        },
+        {
+          "n": "Айс Бабл-Ти Шоколад-карамель",
+          "s": "500мл",
+          "a": "901506024863",
+          "p": 305,
+          "kind": "dish",
+          "prices": {
+            "base": 315,
+            "bar": 363,
+            "yandex": 279
+          }
+        }
+      ]
+    }
   ]
 }
 </script>
@@ -1926,19 +2872,20 @@
     pickQ: '',
     storesQ: '',
     storesDraft: [],
-    calc: { mode: 'price', action: 'off', cats: {}, markup: '40', mtype: 'percent', round: 'none', roundN: 5, error: false },
+    calc: { mode: 'price', action: 'off', cats: {}, markup: '40', mtype: 'percent', round: 'none', roundN: 5, priceMode: 'adjust', exact: '150', error: false },
     saveName: '',
     saveWithPrices: true,
     itemStoresDraft: [],
     itemStoresQ: '',
     itemStoresAll: false,
     itemStoresMixed: false,
-    copySource: 'template',
+    copySource: 'order',
     copyTemplateId: '',
-    copyPoint: '',
+    copyOrderNum: '',
     copyQ: '',
     sets: JSON.parse(JSON.stringify(DATA.sets)),
     orders: JSON.parse(JSON.stringify(DATA.orders)),
+    orderSources: JSON.parse(JSON.stringify(DATA.orderSources || [])),
     points: DATA.points.slice(),
     storeSets: [],
     storeSetName: '',
@@ -1987,6 +2934,7 @@
     return m ? m[1] : p;
   }
   function findSet(id) { for (var i = 0; i < S.sets.length; i++) if (S.sets[i].id === id) return S.sets[i]; return null; }
+  function findOrderSource(num) { for (var i = 0; i < S.orderSources.length; i++) if (String(S.orderSources[i].num) === String(num)) return S.orderSources[i]; return null; }
   function presetPoints(kind) {
     if (kind === 'all') return S.points.slice();
     if (kind === 'kiosk') return S.points.filter(function (x) { return x.indexOf('Ван Груп') >= 0; });
@@ -2050,7 +2998,15 @@
     if (S.calc.round === '1') return Math.round(v);
     return v;
   }
+  function calcExactNum() {
+    var v = parseFloat(String(S.calc.exact).replace(',', '.'));
+    return isNaN(v) ? null : v;
+  }
+  function calcValid() {
+    return S.calc.mode !== 'price' || S.calc.priceMode !== 'set' || (calcExactNum() != null && calcExactNum() > 0);
+  }
   function calcNewPrice(cur) {
+    if (S.calc.priceMode === 'set') return calcExactNum();
     var m = calcMarkupNum();
     var v = S.calc.mtype === 'percent' ? cur * (1 + m / 100) : cur + m;
     return roundBy(v);
@@ -2077,30 +3033,44 @@
     return String(p).replace(/^\d+\s+/, '');
   }
   function priceFromItem(src, cid) { return oldPrice(src, cid); }
+  function copyCellValue(src, cid, sourceKind) {
+    if (src.off && src.off[cid]) return { state: 'off', v: null };
+    var has = !!(src.prices && Object.prototype.hasOwnProperty.call(src.prices, cid));
+    var keys = src.prices ? Object.keys(src.prices) : [];
+    var raw = has ? src.prices[cid] : (sourceKind === 'template' && !keys.length ? priceFromItem(src, cid) : null);
+    if (raw == null || String(raw).trim() === '') return { state: 'none', v: null };
+    var v = Number(raw);
+    if (v === 0) return { state: 'zero', v: 0 };
+    return { state: 'ok', v: v };
+  }
   function copyPreviewRows() {
-    var selected = selectedItems(), out = [];
-    if (S.copySource === 'template') {
+    var selected = selectedItems(), out = [], srcMap = {}, kind = '', srcName = '';
+    if (S.copySource === 'order') {
+      var srcOrder = findOrderSource(S.copyOrderNum);
+      if (!srcOrder) return out;
+      srcOrder.items.forEach(function (x) { srcMap[x.a] = x; });
+      kind = 'order'; srcName = 'Приказ № ' + srcOrder.num + ' от ' + srcOrder.from;
+    } else {
       var srcSet = findSet(S.copyTemplateId);
       if (!srcSet) return out;
-      var byArt = {};
-      srcSet.items.forEach(function (x) { byArt[x.a] = x; });
-      selected.forEach(function (it) {
-        var src = byArt[it.a];
-        if (!src) return;
-        var prices = {};
-        CATS.forEach(function (c) { prices[c.id] = (src.prices && src.prices[c.id] != null) ? src.prices[c.id] : priceFromItem(src, c.id); });
-        out.push({ it: it, srcName: srcSet.name, prices: prices });
-      });
-    } else {
-      var idx = S.points.indexOf(S.copyPoint);
-      var f = 1 + ((idx < 0 ? 0 : idx) % 7 - 3) * 0.01;
-      selected.forEach(function (it) {
-        var prices = {};
-        CATS.forEach(function (c) { prices[c.id] = round1(priceFromItem(it, c.id) * f); });
-        out.push({ it: it, srcName: S.copyPoint, prices: prices });
-      });
+      srcSet.items.forEach(function (x) { srcMap[x.a] = x; });
+      kind = 'template'; srcName = srcSet.name;
     }
+    selected.forEach(function (it) {
+      var src = srcMap[it.a];
+      if (!src) return;
+      var cells = {}, prices = {}, valid = 0, missing = 0;
+      CATS.forEach(function (c) {
+        var cell = copyCellValue(src, c.id, kind);
+        cells[c.id] = cell;
+        if (cell.state === 'ok') { prices[c.id] = cell.v; valid++; } else { missing++; }
+      });
+      out.push({ it: it, srcName: srcName, cells: cells, prices: prices, valid: valid, missing: missing });
+    });
     return out;
+  }
+  function copyTotals(rows) {
+    return rows.reduce(function (a, r) { a.valid += r.valid; a.missing += r.missing; a.partial += (r.valid && r.missing ? 1 : 0); return a; }, { valid: 0, missing: 0, partial: 0 });
   }
   function manualCount() {
     if (!S.draft) return 0;
@@ -2364,7 +3334,7 @@
       '<h1 class="iw-title" style="margin-left:8px">Шаблон «' + esc(set.name) + '»</h1>' +
       '<span class="ds-status ds-status--neutral ds-status--filled" style="margin-left:8px"><span class="ds-status__label">Шаблон</span></span>' +
       '<div class="iw-head__actions">' +
-      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="set-props"><span class="ds-btn__label">Свойства</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="set-props" title="Название, тип и метки шаблона"><span class="ds-btn__label">Свойства</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="from-set" data-id="' + esc(set.id) + '"><span class="ds-btn__label">Создать приказ</span></button>' +
       '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-set-draft"><span class="ds-btn__label">Сохранить</span></button>' +
       '</div></div></div>';
@@ -2463,14 +3433,13 @@
         : '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В приказе нет позиций</h3><p>Добавьте позиции из категории или создайте приказ из шаблона.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-items"><span class="ds-btn__label">Добавить из шаблона</span></button></div>';
       return '<div class="iw-main">' + bannersHTML() + empty + '</div>' + footerHTML('prices');
     }
-    var head = '<div class="iw-tbl__head">' +
-      '<div class="iw-group-cell" style="grid-column:1 / span 6"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
-      CATS.map(function (c) {
-        return '<div class="iw-cat" style="border-bottom:0">' + c.name + (isSet ? '' : '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span>') + '</div>';
-      }).join('') + '</div>' +
-      '<div class="iw-tbl__head" style="border-top:1px solid var(--ds-color-stroke-default)">' +
-      '<div class="ds-table-header-cell"></div><div class="ds-table-header-cell">№</div><div class="ds-table-header-cell">Наименование</div><div class="ds-table-header-cell">Размер</div><div class="ds-table-header-cell">Артикул</div><div class="ds-table-header-cell">Тип</div>' +
-      CATS.map(function () { return '<div class="ds-table-header-cell" style="justify-content:flex-end">Базовая цена</div>'; }).join('') +
+    var head = '<div class="iw-tbl__head iw-tbl__head--prices">' +
+      '<div class="iw-group-cell" style="grid-column:1 / span 6;grid-row:1"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
+      CATS.map(function (c, ci) {
+        return '<div class="iw-cat" style="grid-column:' + (7 + ci) + ';grid-row:1 / span 2">' + c.name + (isSet ? '' : '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span>') + '</div>';
+      }).join('') +
+      '<div class="ds-table-header-cell" style="grid-column:1;grid-row:2"></div>' +
+      '<div class="ds-table-header-cell" style="grid-column:2;grid-row:2">№</div><div class="ds-table-header-cell" style="grid-column:3;grid-row:2">Наименование</div><div class="ds-table-header-cell" style="grid-column:4;grid-row:2">Размер</div><div class="ds-table-header-cell" style="grid-column:5;grid-row:2">Артикул</div><div class="ds-table-header-cell" style="grid-column:6;grid-row:2">Тип</div>' +
       '</div>';
 
     var rows = d.items.map(function (it, i) {
@@ -2747,32 +3716,41 @@
   function dialogCopyPrices() {
     var others = S.sets.filter(function (x) { return x.id !== S.setId; });
     if (!S.copyTemplateId || !findSet(S.copyTemplateId) || S.copyTemplateId === S.setId) S.copyTemplateId = others.length ? others[0].id : '';
-    if (!S.copyPoint) S.copyPoint = S.points[0] || '';
-    var rows = copyPreviewRows(), total = selectedCount(), shown = rows.slice(0, 6);
+    if (!S.copyOrderNum || !findOrderSource(S.copyOrderNum)) S.copyOrderNum = S.orderSources.length ? S.orderSources[0].num : '';
+    var rows = copyPreviewRows(), totals = copyTotals(rows), total = selectedCount(), shown = rows.slice(0, 6);
+    var orderOpts = S.orderSources.map(function (x) {
+      return '<option value="' + esc(x.num) + '"' + (String(x.num) === String(S.copyOrderNum) ? ' selected' : '') + '>№ ' + esc(x.num) + ' от ' + esc(x.from) + ' — ' + esc(x.set) + '</option>';
+    }).join('');
     var tplOpts = others.map(function (x) {
       return '<option value="' + esc(x.id) + '"' + (x.id === S.copyTemplateId ? ' selected' : '') + '>' + esc(x.name) + ' — ' + posLabel(x.items.length) + '</option>';
     }).join('');
-    var pointOpts = S.points.map(function (p) {
-      return '<option value="' + esc(p) + '"' + (p === S.copyPoint ? ' selected' : '') + '>' + esc(pointLabel(p)) + '</option>';
-    }).join('');
+    var cellHTML = function (cell) {
+      if (cell.state === 'ok') return '<div>' + cell.v + ' ₽</div>';
+      if (cell.state === 'off') return '<div class="iw-copy-cell--off">Нет в продаже</div>';
+      if (cell.state === 'zero') return '<div class="iw-copy-cell--off" title="0 — не копируется">0</div>';
+      return '<div class="iw-copy-cell--missing">—</div>';
+    };
     var preview = shown.length ? '<div class="iw-copy-preview"><div class="iw-copy-row iw-copy-row--head"><div>Позиция</div><div>Артикул</div>' + CATS.map(function (c) { return '<div>' + esc(c.short) + '</div>'; }).join('') + '</div>' +
       shown.map(function (r) {
-        return '<div class="iw-copy-row"><div>' + esc(r.it.n) + '</div><div>' + esc(String(r.it.a).indexOf('MOD') === 0 ? '—' : r.it.a) + '</div>' + CATS.map(function (c) { return '<div>' + r.prices[c.id] + ' ₽</div>'; }).join('') + '</div>';
+        return '<div class="iw-copy-row"><div>' + esc(r.it.n) + '</div><div>' + esc(String(r.it.a).indexOf('MOD') === 0 ? '—' : r.it.a) + '</div>' + CATS.map(function (c) { return cellHTML(r.cells[c.id]); }).join('') + '</div>';
       }).join('') + '</div>' + (rows.length > shown.length ? '<div class="iw-hint">Ещё ' + (rows.length - shown.length) + ' ' + plural(rows.length - shown.length, 'позиция', 'позиции', 'позиций') + '.</div>' : '') : '<div class="iw-hint iw-copy-miss">Совпадений нет: выбранные позиции не найдены в источнике. Цены не изменятся.</div>';
+    var missWarn = totals.missing ? '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">В источнике есть позиции без цены в отдельных категориях — «Нет в продаже» или 0. Такие цены не копируются: в шаблоне останутся текущие.</span></div>' : '';
     return dlgHead('Копировать цены из...', 'Цены выбранных позиций заменятся ценами источника. Совпадение — по артикулу') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
       '<div class="iw-field"><span class="iw-label">Источник цен</span><div class="iw-source-grid">' +
+      '<label class="iw-source-option' + (S.copySource === 'order' ? ' iw-source-option--on' : '') + '" data-act="copy-source" data-source="order" role="radio" aria-checked="' + (S.copySource === 'order') + '"><span class="iw-source-option__title">Из приказа<span class="iw-source-option__meta">Цены из ранее созданного приказа</span></span></label>' +
       '<label class="iw-source-option' + (S.copySource === 'template' ? ' iw-source-option--on' : '') + '" data-act="copy-source" data-source="template" role="radio" aria-checked="' + (S.copySource === 'template') + '"><span class="iw-source-option__title">Из шаблона<span class="iw-source-option__meta">Фиксированные цены другого шаблона</span></span></label>' +
-      '<label class="iw-source-option' + (S.copySource === 'restaurant' ? ' iw-source-option--on' : '') + '" data-act="copy-source" data-source="restaurant" role="radio" aria-checked="' + (S.copySource === 'restaurant') + '"><span class="iw-source-option__title">Из ресторана<span class="iw-source-option__meta">Текущие цены ресторана на сегодня</span></span></label>' +
       '</div></div>' +
-      (S.copySource === 'template'
-        ? '<div class="iw-field"><label class="iw-label" for="copyTemplate">Шаблон-источник</label><select class="iw-select" id="copyTemplate" data-inp="copy-template">' + (tplOpts || '<option value="">Нет других шаблонов</option>') + '</select></div>'
-        : '<div class="iw-field"><label class="iw-label" for="copyPoint">Ресторан-источник</label><select class="iw-select" id="copyPoint" data-inp="copy-point">' + pointOpts + '</select></div>') +
-      '<div class="iw-hint">Совпало: <b>' + rows.length + '</b> из <b>' + total + '</b> выбранных позиций. Цены заменятся во всех трёх категориях; доступность не изменится.</div>' +
+      (S.copySource === 'order'
+        ? '<div class="iw-field"><label class="iw-label" for="copyOrder">Приказ-источник</label><select class="iw-select" id="copyOrder" data-inp="copy-order">' + (orderOpts || '<option value="">Нет приказов</option>') + '</select></div>'
+        : '<div class="iw-field"><label class="iw-label" for="copyTemplate">Шаблон-источник</label><select class="iw-select" id="copyTemplate" data-inp="copy-template">' + (tplOpts || '<option value="">Нет других шаблонов</option>') + '</select></div>') +
+      missWarn +
+      '<div class="iw-hint">Совпало: <b>' + rows.length + '</b> из <b>' + total + '</b> выбранных позиций. Будет скопировано: <b>' + totals.valid + '</b> цен; пропущено: <b>' + totals.missing + '</b>. Доступность и ограничение по ресторанам не изменятся.</div>' +
       preview +
       '</div></div>' +
-      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
-        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="copy-apply"' + (rows.length ? '' : ' disabled') + '><span class="ds-btn__label">Копировать цены</span></button>');
+      dlgFoot('<span class="iw-hint" style="margin-right:auto">Цены с «Нет в продаже» или 0 не копируются</span>' +
+        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="copy-apply"' + (totals.valid ? '' : ' disabled') + '><span class="ds-btn__label">Копировать цены</span></button>');
   }
 
   function openItemStores() {
@@ -2801,31 +3779,37 @@
     var others = S.sets.filter(function (x) { return x.id !== S.setId; });
     var selArts = {};
     selectedItems().forEach(function (it) { selArts[it.a] = 1; });
-    var bestId = others.length ? others[0].id : '', best = 0;
+    var bestOrder = null, bestOrderN = 0;
+    S.orderSources.forEach(function (x) {
+      var n = x.items.filter(function (it) { return selArts[it.a]; }).length;
+      if (n > bestOrderN) { bestOrderN = n; bestOrder = x; }
+    });
+    var bestSet = null, bestSetN = 0;
     others.forEach(function (x) {
       var n = x.items.filter(function (it) { return selArts[it.a]; }).length;
-      if (n > best) { best = n; bestId = x.id; }
+      if (n > bestSetN) { bestSetN = n; bestSet = x; }
     });
-    S.copySource = best ? 'template' : 'restaurant';
-    S.copyTemplateId = bestId;
-    S.copyPoint = S.points[0] || '';
+    S.copyOrderNum = bestOrder ? bestOrder.num : (S.orderSources[0] ? S.orderSources[0].num : '');
+    S.copyTemplateId = bestSet ? bestSet.id : (others[0] ? others[0].id : '');
+    S.copySource = (bestOrder && bestOrderN >= bestSetN) ? 'order' : (bestSet ? 'template' : 'order');
     S.dialog = 'copy-prices';
     renderDialog();
   }
 
   function applyCopyPrices() {
-    var rows = copyPreviewRows();
-    if (!rows.length) return;
+    var rows = copyPreviewRows(), totals = copyTotals(rows);
+    if (!totals.valid) return;
     rows.forEach(function (r) {
       CATS.forEach(function (c) {
+        if (r.cells[c.id].state !== 'ok') return;
         var k = key(r.it, c.id);
-        S.draft.prices[k] = r.prices[c.id];
+        S.draft.prices[k] = r.cells[c.id].v;
         S.draft.manual[k] = true;
       });
     });
     S.dialog = null;
     render();
-    toast('Цены скопированы: ' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций'));
+    toast('Скопировано цен: ' + totals.valid + (totals.missing ? ' · пропущено: ' + totals.missing + ' (нет цены в источнике)' : ''));
   }
 
   function calcCatState(c) {
@@ -2855,6 +3839,30 @@
       }
     });
     return st;
+  }
+  function calcSummaryText() {
+    var st = calcStats();
+    if (!st.rows || !st.cats) return 'Отметьте позиции и выберите хотя бы одну ценовую категорию';
+    if (S.calc.mode === 'price') {
+      if (S.calc.priceMode === 'set') {
+        var ex = calcExactNum();
+        if (ex == null || ex <= 0) return 'Укажите цену больше нуля';
+        var txt = 'Будет установлена цена ' + ex + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+        if (st.skipped) txt += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
+        return txt;
+      }
+      var txt2 = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.skipped) txt2 += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
+      return txt2;
+    }
+    if (S.calc.action === 'off') {
+      var txt3 = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      if (st.already) txt3 += '; уже нет в продаже: ' + st.already;
+      return txt3;
+    }
+    var txt4 = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+    if (st.already) txt4 += '; уже в продаже: ' + st.already;
+    return txt4;
   }
   function calcCallout() {
     var cats = calcCats();
@@ -2886,24 +3894,16 @@
   function refreshCalcSummary() {
     var st = calcStats();
     var el = document.getElementById('calcSummary');
-    if (!el) return;
-    var txt;
-    if (!st.rows || !st.cats) txt = 'Отметьте позиции и выберите хотя бы одну ценовую категорию';
-    else if (S.calc.mode === 'price') {
-      txt = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-      if (st.skipped) txt += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
-    } else if (S.calc.action === 'off') {
-      txt = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-    } else {
-      txt = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-    }
-    el.textContent = txt;
+    if (el) el.textContent = calcSummaryText();
+    var btn = document.querySelector('[data-act="calc-apply"]');
+    if (btn) btn.disabled = !(st.rows && st.cats && calcValid());
   }
   function applyCalc() {
     var rows = selectedItems(), cats = calcCats();
     if (!rows.length || !cats.length) return;
     var st = calcStats();
     if (S.calc.mode === 'price') {
+      if (S.calc.priceMode === 'set' && !calcValid()) return;
       rows.forEach(function (it) {
         cats.forEach(function (c) {
           if (isOff(it, c.id)) return;
@@ -2912,9 +3912,13 @@
           S.draft.manual[key(it, c.id)] = true;
         });
       });
-      var m = calcMarkupNum();
-      var sign = m > 0 ? '+' : (m < 0 ? '−' : '');
-      toast('Изменено цен: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · ' + st.cats + ' ' + plural(st.cats, 'категория', 'категории', 'категорий') + ' · ' + sign + Math.abs(m) + (S.calc.mtype === 'percent' ? '%' : ' ₽'));
+      if (S.calc.priceMode === 'set') {
+        toast('Установлена цена ' + calcExactNum() + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · ' + st.cats + ' ' + plural(st.cats, 'категория', 'категории', 'категорий') + (st.skipped ? ' · пропущено: ' + st.skipped : ''));
+      } else {
+        var m = calcMarkupNum();
+        var sign = m > 0 ? '+' : (m < 0 ? '−' : '');
+        toast('Изменено цен: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · ' + st.cats + ' ' + plural(st.cats, 'категория', 'категории', 'категорий') + ' · ' + sign + Math.abs(m) + (S.calc.mtype === 'percent' ? '%' : ' ₽'));
+      }
     } else {
       var on = S.calc.action === 'on';
       rows.forEach(function (it) {
@@ -2931,9 +3935,9 @@
     var c = S.calc;
     var isAvail = c.mode === 'avail';
     var rows = selectedItems();
-    var st = calcStats();
     var selectedCatsN = calcCats().length;
     var allCats = allCalcCats();
+    var setMode = c.priceMode === 'set';
 
     var catRows = CATS.map(function (x) {
       var on = !!c.cats[x.id];
@@ -2951,17 +3955,46 @@
     };
 
     var callout = calcCallout();
-    var summary;
-    if (!rows.length || !selectedCatsN) summary = 'Отметьте позиции и выберите хотя бы одну ценовую категорию';
-    else if (!isAvail) {
-      summary = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-      if (st.skipped) summary += '. Пропущено: ' + st.skipped + ' (нет в продаже).';
-    } else if (c.action === 'off') {
-      summary = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-      if (st.already) summary += '; уже нет в продаже: ' + st.already;
+    var catHint;
+    if (isAvail) {
+      catHint = c.action === 'off'
+        ? (allCats ? 'Все категории отмечены — позиция исключается из продажи во всех ценовых категориях' : (c.cats.base ? 'Исключение базовой категории не исключает остальные — отмеченные категории будут исключены' : 'Базовая категория останется в продаже — отмеченные категории будут исключены'))
+        : 'Включение вернёт выбранные категории в продажу';
+    } else if (setMode) {
+      catHint = 'Цена установится во всех отмеченных категориях; невыбранные категории не меняются.';
     } else {
-      summary = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-      if (st.already) summary += '; уже в продаже: ' + st.already;
+      catHint = c.cats.base ? 'Цена считается от текущей цены каждой выбранной категории; невыбранные категории не меняются.' : 'Базовая категория не меняется — цена считается от текущей цены отмеченных категорий.';
+    }
+
+    var params;
+    if (isAvail) {
+      params = '<div class="iw-callout iw-callout--' + callout.cls + '">' + callout.text + '</div>';
+    } else {
+      params = '<div class="iw-editor-section">' +
+        '<div class="iw-editor-section__title">Параметры расчёта</div>' +
+        '<div class="iw-action-switch" role="tablist" aria-label="Способ изменения цены">' +
+          '<button type="button" class="iw-action-switch__btn' + (!setMode ? ' active' : '') + '" data-act="calc-price-mode" data-pm="adjust">Наценка / скидка</button>' +
+          '<button type="button" class="iw-action-switch__btn' + (setMode ? ' active' : '') + '" data-act="calc-price-mode" data-pm="set">Установить цену</button>' +
+        '</div>' +
+        (setMode
+          ? '<div class="iw-calcrow"><label for="calcExact">Цена, ₽</label>' +
+              '<input class="iw-input iw-input--m" id="calcExact" type="number" min="0" step="0.01" value="' + esc(c.exact) + '" data-inp="calc-exact">' +
+            '</div>' +
+            '<div class="iw-editor-hint" id="calcHint">Цена установится для всех отмеченных позиций в выбранных категориях. Ячейки «Нет в продаже» не изменяются.</div>'
+          : '<div class="iw-calcrow"><label for="calcMarkup">Наценка / скидка</label>' +
+              '<input class="iw-input iw-input--m" id="calcMarkup" type="number" step="0.5" value="' + esc(c.markup) + '" data-inp="calc-markup">' +
+              '<select class="iw-select iw-select--s" id="calcMtype" data-inp="calc-mtype" aria-label="Единица наценки">' +
+                '<option value="percent"' + (c.mtype === 'percent' ? ' selected' : '') + '>%</option>' +
+                '<option value="sum"' + (c.mtype === 'sum' ? ' selected' : '') + '>₽</option>' +
+              '</select></div>' +
+            '<div class="iw-calcrow iw-calcrow--top"><span class="iw-calcrow__label">Округление</span><div class="iw-rounds">' +
+              roundOpt('none', 'Без округления') +
+              roundOpt('0.5', 'До 50 коп.') +
+              roundOpt('1', 'До 1 рубля') +
+              '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="n"' + (c.round === 'n' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>До <input class="iw-input iw-input--xs" type="number" min="5" max="1000" step="5" value="' + c.roundN + '" data-inp="calc-round-n"' + (c.round === 'n' ? '' : ' disabled') + '> рублей</label>' +
+            '</div></div>' +
+            '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Ячейки «Нет в продаже» не изменяются.</div>') +
+        '</div>';
     }
 
     var applyLabel = !isAvail ? 'Применить' : (c.action === 'off' ? 'Исключить из продажи' : 'Включить в продажу');
@@ -2970,6 +4003,7 @@
 
     return '<div class="iw-editor__head">' +
         '<div class="iw-editor__titles"><span class="iw-editor__title" id="dlgTitle">' + title + '</span><span class="iw-editor__subtitle" id="dlgSubtitle">' + subtitle + '</span></div>' +
+        (rows.length < S.draft.items.length ? '<button class="iw-link" style="margin-left:auto" type="button" data-act="calc-select-all">Выбрать все</button>' : '') +
         '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" aria-label="Закрыть" data-act="close-dialog"><span class="ds-btn__icon"><span class="material-icons">close</span></span></button>' +
       '</div>' +
       '<div class="iw-editor__body">' +
@@ -2986,36 +4020,15 @@
               '<span class="iw-catrow__state ' + (allCats ? 'iw-state--on' : (selectedCatsN ? 'iw-state--mixed' : 'iw-state--empty')) + '">' + (allCats ? 'все' : (selectedCatsN ? 'частично' : 'ничего')) + '</span>' +
             '</label>' + catRows +
           '</div>' +
-          '<div class="iw-editor-hint">' + (isAvail
-            ? (c.action === 'off'
-              ? (allCats ? 'Все категории отмечены — позиция исключается из продажи во всех ценовых категориях' : (c.cats.base ? 'Исключение базовой категории не исключает остальные — отмеченные категории будут исключены' : 'Базовая категория останется в продаже — отмеченные категории будут исключены'))
-              : 'Включение вернёт выбранные категории в продажу')
-            : (c.cats.base ? 'Цена считается от текущей цены каждой выбранной категории; невыбранные категории не меняются.' : 'Базовая категория не меняется — цена считается от текущей цены отмеченных категорий.')) + '</div>' +
-        '</div>' +
-        (isAvail ? '<div class="iw-callout iw-callout--' + callout.cls + '">' + callout.text + '</div>' :
-        '<div class="iw-editor-section">' +
-          '<div class="iw-editor-section__title">Параметры расчёта</div>' +
-          '<div class="iw-calcrow"><label for="calcMarkup">Наценка / скидка</label>' +
-            '<input class="iw-input iw-input--m" id="calcMarkup" type="number" step="0.5" value="' + esc(c.markup) + '" data-inp="calc-markup">' +
-            '<select class="iw-select iw-select--s" id="calcMtype" data-inp="calc-mtype" aria-label="Единица наценки">' +
-              '<option value="percent"' + (c.mtype === 'percent' ? ' selected' : '') + '>%</option>' +
-              '<option value="sum"' + (c.mtype === 'sum' ? ' selected' : '') + '>₽</option>' +
-            '</select></div>' +
-          '<div class="iw-calcrow iw-calcrow--top"><span class="iw-calcrow__label">Округление</span><div class="iw-rounds">' +
-            roundOpt('none', 'Без округления') +
-            roundOpt('0.5', 'До 50 коп.') +
-            roundOpt('1', 'До 1 рубля') +
-            '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="n"' + (c.round === 'n' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>До <input class="iw-input iw-input--xs" type="number" min="5" max="1000" step="5" value="' + c.roundN + '" data-inp="calc-round-n"' + (c.round === 'n' ? '' : ' disabled') + '> рублей</label>' +
-          '</div></div>' +
-          '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Ячейки «Нет в продаже» не изменяются.</div>' +
-        '</div>') +
-        '<div class="iw-editor-summary" id="calcSummary">' + summary + '</div>' +
+          '<div class="iw-editor-hint">' + catHint + '</div>' +
+        '</div>' + params +
+        '<div class="iw-editor-summary" id="calcSummary">' + calcSummaryText() + '</div>' +
         (c.error ? '<div class="iw-editor-error">Не удалось сохранить изменения. Повторите попытку</div>' : '') +
       '</div>' +
       '<div class="iw-editor__foot">' +
         '<span class="iw-editor__note" id="calcNote">' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций') + ' · ' + selectedCatsN + ' ' + plural(selectedCatsN, 'категория', 'категории', 'категорий') + '</span>' +
         '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" type="button" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
-        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" type="button" data-act="calc-apply"' + (rows.length && selectedCatsN ? '' : ' disabled') + '><span class="ds-btn__label">' + applyLabel + '</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" type="button" data-act="calc-apply"' + (rows.length && selectedCatsN && calcValid() ? '' : ' disabled') + '><span class="ds-btn__label">' + applyLabel + '</span></button>' +
       '</div>';
   }
 
@@ -3377,8 +4390,17 @@
         openCopyPrices();
         break;
       case 'copy-source':
-        S.copySource = el.getAttribute('data-source') === 'restaurant' ? 'restaurant' : 'template';
+        S.copySource = el.getAttribute('data-source') === 'order' ? 'order' : 'template';
         renderDialog();
+        break;
+      case 'calc-price-mode':
+        S.calc.priceMode = el.getAttribute('data-pm') === 'set' ? 'set' : 'adjust';
+        S.calc.error = false;
+        renderDialog();
+        break;
+      case 'calc-select-all':
+        S.draft.items.forEach(function (_, i) { S.draft.sel[i] = true; });
+        render();
         break;
       case 'copy-apply':
         applyCopyPrices();
@@ -3491,6 +4513,10 @@
         S.calc.markup = el.value;
         refreshCalcSummary();
         break;
+      case 'calc-exact':
+        S.calc.exact = el.value;
+        refreshCalcSummary();
+        break;
       case 'save-name': S.saveName = el.value; break;
       case 'new-set-name': S.newSetName = el.value; break;
       case 'new-set-tags': S.newSetTags = el.value; break;
@@ -3519,7 +4545,7 @@
     }
     if (k === 'save-prices') { S.saveWithPrices = el.checked; }
     if (k === 'copy-template') { S.copyTemplateId = el.value; renderDialog(); }
-    if (k === 'copy-point') { S.copyPoint = el.value; renderDialog(); }
+    if (k === 'copy-order') { S.copyOrderNum = el.value; renderDialog(); }
     if (el.id === 'checkAll') {
       S.draft.items.forEach(function (_, i) { S.draft.sel[i] = el.checked; });
       render();
@@ -3573,7 +4599,8 @@
       case 'stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); break;
       case 'dialog-stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); S.storesDraft = S.draft.points.slice(); S.dialog = 'stores'; break;
       case 'prices': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
-      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
+      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'adjust'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
+      case 'calc-exact': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'set'; S.calc.exact = '150'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
       case 'avail':
       case 'avail-on':
         S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true };
