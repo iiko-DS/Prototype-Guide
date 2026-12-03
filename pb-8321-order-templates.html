@@ -829,7 +829,7 @@
     var head = '<div class="iw-tbl__head">' +
       '<div class="iw-group-cell" style="grid-column:1 / span 6"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
       CATS.map(function (c) {
-        return '<div class="iw-cat" style="border-bottom:0">' + c.name + '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span></div>';
+        return '<div class="iw-cat" style="border-bottom:0">' + c.name + (isSet ? '' : '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span>') + '</div>';
       }).join('') + '</div>' +
       '<div class="iw-tbl__head" style="border-top:1px solid var(--ds-color-stroke-default)">' +
       '<div class="ds-table-header-cell"></div><div class="ds-table-header-cell">№</div><div class="ds-table-header-cell">Наименование</div><div class="ds-table-header-cell">Размер</div><div class="ds-table-header-cell">Артикул</div><div class="ds-table-header-cell">Тип</div>' +
