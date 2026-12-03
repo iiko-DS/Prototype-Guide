@@ -70,6 +70,7 @@
   .iw-tabs .ds-tab { height: 48px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; border-radius: var(--ds-radius-0); background: none; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: var(--ds-color-text-secondary); }
   .iw-tabs .ds-tab:hover { color: var(--ds-color-text-primary); background: var(--ds-color-tab-inactive-hover-background); }
   .iw-tabs .ds-tab--active { color: var(--ds-color-text-accent); border-bottom-color: var(--ds-color-stroke-accent); }
+  .iw-tabs__action { margin-left: auto; display: flex; align-items: center; }
 
   /* Содержимое */
   .iw-main { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 24px 24px; }
@@ -582,10 +583,10 @@
     afterRender();
   }
 
-  function tabsHTML(items, active, act) {
+  function tabsHTML(items, active, act, action) {
     return '<div class="iw-tabs" role="tablist">' + items.map(function (t) {
       return '<button class="ds-tab' + (t.id === active ? ' ds-tab--active' : '') + '" role="tab" aria-selected="' + (t.id === active) + '" data-act="' + act + '" data-id="' + t.id + '">' + t.label + '</button>';
-    }).join('') + '</div>';
+    }).join('') + (action || '') + '</div>';
   }
 
   function searchHTML(act, value, ph) {
@@ -605,9 +606,10 @@
     var head = '<div class="iw-head"><div class="iw-head__row">' +
       '<h1 class="iw-title">Приказы об изменении прейскуранта</h1>' +
       '<div class="iw-head__actions">' + (tab === 'sets' ? searchHTML('setsQ', S.setsQ, 'Название или метка') : searchHTML('q', S.q, 'Номер, шаблон, автор')) +
-      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="' + (tab === 'sets' ? 'new-set' : 'new') + '"><span class="ds-btn__label">' + (tab === 'sets' ? 'Создать шаблон' : 'Создать приказ') + '</span></button>' +
+      (tab === 'list' ? '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new"><span class="ds-btn__label">Создать приказ</span></button>' : '') +
       '</div></div>' +
-      tabsHTML([{ id: 'list', label: 'Приказы' }, { id: 'sets', label: 'Шаблоны' }], tab, 'tab-orders') +
+      tabsHTML([{ id: 'list', label: 'Все приказы' }, { id: 'sets', label: 'Шаблоны' }], tab, 'tab-orders',
+        tab === 'sets' ? '<div class="iw-tabs__action"><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new-set"><span class="ds-btn__label">Создать шаблон</span></button></div>' : '') +
       '</div>';
     var body = tab === 'sets' ? bodySets() : bodyOrders();
     return '<div class="iw-app" style="display:contents">' + head + body + '</div>';
@@ -853,15 +855,14 @@
 
     var modePanel = '<div class="iw-card" style="padding:12px 16px;margin-bottom:8px">' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
-      '<span class="iw-label" style="margin:0">' + (isSet ? 'Цены и доступность шаблона' : 'Цены шаблона') + '</span>' +
-      '<span class="iw-hint" style="margin:0">' + (isSet ? 'В шаблоне хранятся числа и признак «нет в продаже». Приказ из шаблона перенесёт и цены, и доступность.' : 'В шаблоне хранятся числа. Если цены в сети изменятся до запуска, приказ поставит значения из шаблона.') + '</span>' +
+      '<span class="iw-label" style="margin:0">' + (isSet ? 'Фиксированная цена шаблона' : 'Цены шаблона') + '</span>' +
+      '<span class="iw-hint" style="margin:0">' + (isSet ? 'Для каждой позиции задаётся фиксированное число в каждой ценовой категории. При применении переносится это число; пересчёта по процентам нет.' : 'В шаблоне хранятся фиксированные числа. Если цены в сети изменятся до запуска, приказ поставит значения из шаблона.') + '</span>' +
       '</div></div>';
     return '<div class="iw-main">' + bannersHTML() + modePanel +
       '<div class="iw-toolbar"><span class="iw-hint">' + (isSet ? 'Цены и доступность сохранятся в шаблоне и перенесутся в приказ. Изменение пометит ячейку.' : 'Базовая цена — та, что уйдёт в прейскурант точки. Пересчитайте по наценке или измените вручную: изменение пометит ячейку.') + '</span>' +
       '<span class="iw-toolbar__right">' +
       (isSet ? '' : '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-items"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Добавить из шаблона</span></button>') +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-nom"><span class="ds-btn__icon"><span class="material-icons">playlist_add</span></span><span class="ds-btn__label">Добавить позиции</span></button>' +
-      (isSet ? '' : '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-set"><span class="ds-btn__icon"><span class="material-icons">bookmark_add</span></span><span class="ds-btn__label">Сохранить как шаблон</span></button>') +
       '<div class="iw-split" id="editSplit"><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="edit-menu"' + (selectedCount() ? '' : ' disabled title="Отметьте позиции"') + ' aria-haspopup="menu" aria-expanded="false"><span class="ds-btn__icon"><span class="material-icons">tune</span></span><span class="ds-btn__label">Изменение цен и доступности</span><span class="iw-split__caret">▾</span></button>' +
       '<div class="iw-split__menu" id="editMenu" role="menu">' +
       '<button type="button" role="menuitem" data-act="calc" data-mode="price"><strong>Изменить цену</strong><span>Цены в выбранных категориях</span></button>' +
