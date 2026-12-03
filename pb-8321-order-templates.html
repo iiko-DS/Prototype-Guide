@@ -554,6 +554,11 @@
   function calcValid() {
     return S.calc.mode !== 'price' || S.calc.priceMode !== 'set' || (calcExactNum() != null && calcExactNum() > 0);
   }
+  function calcBasePrice(it, cat) {
+    if (!isOff(it, cat)) return priceOf(it, cat);
+    var current = priceOf(it, cat);
+    return current > 0 ? current : oldPrice(it, cat);
+  }
   function calcNewPrice(cur) {
     if (S.calc.priceMode === 'set') return calcExactNum();
     var m = calcMarkupNum();
@@ -1316,6 +1321,24 @@
     var m = TMETA[x.id] || {};
     return [x.name, x.author, TYPE_LABEL[m.type] || '', (m.tags || []).join(' '), m.comment || ''].join(' ').toLowerCase();
   }
+  function setCopyEmpty(list, text) {
+    if (!list) return;
+    var visible = Array.prototype.filter.call(list.querySelectorAll('[data-haystack]'), function (row) { return !row.hidden; });
+    var empty = list.querySelector('.iw-empty--filter');
+    if (!visible.length) {
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.className = 'iw-empty iw-empty--filter';
+        empty.style.minHeight = '90px';
+        empty.innerHTML = '<span class="material-icons">search_off</span><p></p>';
+        list.appendChild(empty);
+      }
+      empty.querySelector('p').textContent = text;
+      empty.style.display = 'flex';
+    } else if (empty) {
+      empty.style.display = 'none';
+    }
+  }
   function copySourceRow(kind, x, selected, query) {
     var hay = kind === 'order' ? copyOrderSearch(x) : copyTemplateSearch(x);
     var title = kind === 'order'
@@ -1357,7 +1380,7 @@
         '<div class="iw-pick-list" id="copyOrderList" style="max-height:190px">' + (orderRows || '<div class="iw-empty" style="min-height:90px"><span class="material-icons">search_off</span><p>Приказ не найден</p></div>') + '</div>' +
         '<span class="iw-support">Поиск по номеру, дате, названию, комментарию и ресторанам</span></div>'
       : '<div class="iw-field"><label class="iw-label">Шаблон-источник</label>' +
-        '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название, метка или комментарий" value="' + esc(S.copyTemplateQ) + '" data-inp="copy-template-q"></span></span></div>' +
+        '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название, метка, комментарий или тип" value="' + esc(S.copyTemplateQ) + '" data-inp="copy-template-q"></span></span></div>' +
         '<div class="iw-pick-list" id="copyTemplateList" style="max-height:190px">' + (tplRows || '<div class="iw-empty" style="min-height:90px"><span class="material-icons">search_off</span><p>Шаблон не найден</p></div>') + '</div>' +
         '<span class="iw-support">Поиск по названию, метке, комментарию и типу</span></div>';
     var summary = '<div class="iw-hint">Совпало: <b>' + rows.length + '</b> из <b>' + total + '</b> выбранных позиций. Будет скопировано: <b>' + totals.ok + '</b> цен, <b>' + totals.off + '</b> «Нет в продаже», <b>' + totals.zero + '</b> ' + plural(totals.zero, 'нулевая', 'нулевые', 'нулевых') + '.' + noPriceNote + ' Ограничение по ресторанам не меняется.</div>';
@@ -1530,7 +1553,7 @@
       else if (isManual(it, c.id)) manual++;
     });
     if (!rows.length) return { t: '—', cls: 'iw-state--empty' };
-    if (off === rows.length) return { t: 'нет в продаже', cls: 'iw-state--off' };
+    if (off === rows.length) return { t: 'Нет в продаже', cls: 'iw-state--off' };
     if (off > 0) return { t: 'смешанно', cls: 'iw-state--mixed' };
     if (manual > 0) return { t: 'вручную', cls: 'iw-state--manual' };
     return { t: 'в продаже', cls: 'iw-state--on' };
@@ -1567,7 +1590,7 @@
     }
     if (S.calc.action === 'off') {
       var txt3 = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-      if (st.already) txt3 += '; уже нет в продаже: ' + st.already;
+      if (st.already) txt3 += '; уже «Нет в продаже»: ' + st.already;
       return txt3;
     }
     var txt4 = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
@@ -1617,7 +1640,7 @@
       rememberUndo(S.calc.priceMode === 'set' ? 'установку точной цены' : 'изменение цены');
       rows.forEach(function (it) {
         cats.forEach(function (c) {
-          var nv = round1(calcNewPrice(priceOf(it, c.id)));
+          var nv = round1(calcNewPrice(calcBasePrice(it, c.id)));
           S.draft.prices[key(it, c.id)] = nv;
           S.draft.manual[key(it, c.id)] = true;
           delete S.draft.absent[key(it, c.id)];
@@ -1706,7 +1729,7 @@
               roundOpt('1', 'До 1 рубля') +
               '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="n"' + (c.round === 'n' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>До <input class="iw-input iw-input--xs" type="number" min="5" max="1000" step="5" value="' + c.roundN + '" data-inp="calc-round-n"' + (c.round === 'n' ? '' : ' disabled') + '> рублей</label>' +
             '</div></div>' +
-            '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Позиции «Нет в продаже» тоже получат новую цену.</div>') +
+            '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Для позиций «Нет в продаже» базой будет цена номенклатуры; после применения они станут доступны.</div>') +
         '</div>';
     }
 
@@ -2187,6 +2210,8 @@
         break;
       case 'copy-source':
         S.copySource = el.getAttribute('data-source') === 'order' ? 'order' : 'template';
+        S.copyOrderQ = '';
+        S.copyTemplateQ = '';
         renderDialog();
         break;
       case 'copy-order':
@@ -2304,6 +2329,7 @@
         if (olist) Array.prototype.forEach.call(olist.querySelectorAll('[data-haystack]'), function (row) {
           row.hidden = row.getAttribute('data-haystack').toLowerCase().indexOf(oq) < 0;
         });
+        setCopyEmpty(olist, 'Приказ не найден');
         break;
       }
       case 'copy-template-q': {
@@ -2313,6 +2339,7 @@
         if (tlist) Array.prototype.forEach.call(tlist.querySelectorAll('[data-haystack]'), function (row) {
           row.hidden = row.getAttribute('data-haystack').toLowerCase().indexOf(tq) < 0;
         });
+        setCopyEmpty(tlist, 'Шаблон не найден');
         break;
       }
       case 'item-stores-q': {
