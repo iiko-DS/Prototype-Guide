@@ -1057,10 +1057,14 @@
   function bodyPrices() {
     var d = S.draft, isSet = S.mode === 'set';
     if (!d.items.length) {
+      var emptyActions = isSet ? '<div class="iw-toolbar"><span class="iw-hint">Пока позиций нет. Рестораны и копирование доступны сразу — можно выбрать рестораны для шаблона или скопировать готовый шаблон.</span><span class="iw-toolbar__right">' +
+        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="item-stores"><span class="ds-btn__icon"><span class="material-icons">storefront</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="copy-prices"><span class="ds-btn__icon"><span class="material-icons">content_copy</span></span><span class="ds-btn__label">Копировать цены и позиции</span></button>' +
+        '</span></div>' : '';
       var empty = isSet
-        ? '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В шаблоне нет позиций</h3><p>Добавьте позиции из номенклатуры.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-nom"><span class="ds-btn__label">Добавить позиции</span></button></div>'
+        ? '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В шаблоне нет позиций</h3><p>Добавьте позиции из номенклатуры или скопируйте готовый шаблон.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-nom"><span class="ds-btn__label">Добавить позиции</span></button></div>'
         : '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В приказе нет позиций</h3><p>Добавьте позиции из категории или создайте приказ из шаблона.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-items"><span class="ds-btn__label">Добавить из шаблона</span></button></div>';
-      return '<div class="iw-main">' + bannersHTML() + empty + '</div>' + footerHTML('prices');
+      return '<div class="iw-main">' + bannersHTML() + emptyActions + empty + '</div>' + footerHTML('prices');
     }
     var head = '<div class="iw-tbl__head iw-tbl__head--prices">' +
       '<div class="iw-group-cell" style="grid-column:1 / span 6;grid-row:1"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
