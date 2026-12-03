@@ -1409,6 +1409,8 @@
 
   function openCopyPrices() {
     if (!selectedCount()) return;
+    S.copyOrderQ = '';
+    S.copyTemplateQ = '';
     var others = S.sets.filter(function (x) { return x.id !== S.setId; });
     var selArts = {};
     selectedItems().forEach(function (it) { selArts[it.a] = 1; });
