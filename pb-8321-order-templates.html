@@ -18,17 +18,17 @@
     'проект': 'PB-8321 · Наборы позиций вместо шаблонов приказов',
     'адаптив': true,
     'шаги': [
-      { file: 'PB-8321-prototype.html', state: 'default',        title: 'Приказы — список',        hint: 'Точка входа, вкладки «Приказы / Наборы позиций»' },
-      { file: 'PB-8321-prototype.html', state: 'new',            title: 'Новый приказ',            hint: 'Три способа: пустой, из набора, копия' },
-      { file: 'PB-8321-prototype.html', state: 'pick',           title: 'Выбор набора',            hint: 'Шаблоны OPC с числом позиций' },
-      { file: 'PB-8321-prototype.html', state: 'order',          title: 'Приказ — основная',       hint: 'Даты пустые, комментарий про набор' },
-      { file: 'PB-8321-prototype.html', state: 'stores',         title: 'Приказ — рестораны',      hint: 'Наборы точек и чипы выбранных' },
+      { file: 'PB-8321-prototype.html', state: 'default',        title: 'Приказы — список',        hint: 'Приказы и вкладка «Шаблоны»' },
+      { file: 'PB-8321-prototype.html', state: 'new',            title: 'Новый приказ',            hint: 'Три способа: из шаблона, копия, пустой' },
+      { file: 'PB-8321-prototype.html', state: 'pick',           title: 'Выбор шаблона',          hint: 'Шаблоны с числом позиций' },
+      { file: 'PB-8321-prototype.html', state: 'order',          title: 'Приказ — основная',       hint: 'Даты и параметры приказа' },
+      { file: 'PB-8321-prototype.html', state: 'stores',         title: 'Приказ — рестораны',      hint: 'Рестораны и чипы выбранных' },
       { file: 'PB-8321-prototype.html', state: 'dialog-stores',  title: 'Выбор ресторанов',        hint: 'Поиск, чекбоксы, «Выбрать все»' },
-      { file: 'PB-8321-prototype.html', state: 'prices',         title: 'Приказ — цены',           hint: 'Цены набора по категориям' },
-      { file: 'PB-8321-prototype.html', state: 'calc',           title: 'Редактирование цен',      hint: 'Наценка категории и округление' },
+      { file: 'PB-8321-prototype.html', state: 'prices',         title: 'Приказ — цены',           hint: 'Цены шаблона в базовом прайс-листе' },
+      { file: 'PB-8321-prototype.html', state: 'calc',           title: 'Цены и доступность',    hint: 'Точная цена и включение в продажу' },
       { file: 'PB-8321-prototype.html', state: 'save-set',       title: 'Сохранить как набор',     hint: 'Из приказа в набор' },
-      { file: 'PB-8321-prototype.html', state: 'sets',           title: 'Наборы позиций',          hint: 'Список шаблонов OPC' },
-      { file: 'PB-8321-prototype.html', state: 'empty',          title: 'Наборов нет',             hint: 'Empty state' },
+      { file: 'PB-8321-prototype.html', state: 'sets',           title: 'Шаблоны',                hint: 'Список шаблонов' },
+      { file: 'PB-8321-prototype.html', state: 'empty',          title: 'Шаблонов нет',           hint: 'Empty state' },
       { file: 'PB-8321-prototype.html', state: 'loading',        title: 'Загрузка',                hint: 'Скелетон таблицы' },
       { file: 'PB-8321-prototype.html', state: 'validation',     title: 'Не заполнена дата',       hint: 'Ошибка проведения' },
       { file: 'PB-8321-prototype.html', state: 'server',         title: 'Ошибка сервера',          hint: 'Баннер и повтор' },
@@ -219,8 +219,9 @@
   .iw-price input { flex: 1 1 auto; min-width: 0; }
   .iw-offx { flex: none; width: 18px; height: 24px; border: 0; border-radius: 4px; background: transparent; color: var(--ds-color-text-secondary); font-size: 15px; line-height: 1; cursor: pointer; }
   .iw-offx:hover { background: var(--ds-color-banners-negative-background, #fff2f2); color: var(--ds-color-text-negative, #e53935); }
-  .iw-price--off { justify-content: flex-start; }
+  .iw-price--off { justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: 2px; }
   .iw-offbtn { border: 0; background: transparent; padding: 0 2px; color: var(--ds-color-text-negative, #e53935); font-family: var(--ds-typography-font-family-family); font-size: 12px; line-height: 16px; white-space: nowrap; cursor: pointer; }
+  .iw-offstate { color: var(--ds-color-text-secondary, #6b7280); font-family: var(--ds-typography-font-family-family); font-size: 12px; line-height: 16px; white-space: nowrap; }
   .iw-offbtn:hover { text-decoration: underline; }
 
   .iw-split { position: relative; display: inline-flex; }
@@ -346,9 +347,7 @@
 
   var DATA = JSON.parse(document.getElementById('opc-data').textContent);
   var CATS = [
-    { id: 'base',   name: 'Базовый прайс-лист', short: 'Базовый',  markup: 0 },
-    { id: 'bar',    name: 'Бар',                short: 'Бар',      markup: 15 },
-    { id: 'yandex', name: 'Яндекс Доставка',    short: 'Яндекс',   markup: -10 }
+    { id: 'base',   name: 'Базовый прайс-лист', short: 'База',     markup: 0 }
   ];
   var TMETA = {
     zimnee:   { type: 'new',   tags: ['Сезонные', 'Стандарт'],   rule: 7,  comment: 'Зимняя карта: запускаем с 1 декабря, цены фиксируем на сезон.', mods: [{ n: 'Сироп Шампань', p: 50 }, { n: 'Молоко овсяное', p: 60 }] },
@@ -399,22 +398,19 @@
     baseline: null,
     storePickForCreate: false,
     createFromSetId: null,
+    createMode: 'all',
+    createdOrders: [],
     undo: null,
     tagInputOpen: false,
     tagDraft: '',
     sets: JSON.parse(JSON.stringify(DATA.sets)),
     orders: JSON.parse(JSON.stringify(DATA.orders)),
     orderSources: JSON.parse(JSON.stringify(DATA.orderSources || [])),
+    orderSnapshots: {},
     points: DATA.points.slice(),
-    storeSets: [],
-    storeSetName: '',
     draft: null
   };
 
-  S.storeSets = [
-    { id: 'ss-msk', name: 'Кофейни Москва', ids: presetPoints('msk') },
-    { id: 'ss-kiosk', name: 'Киоски', ids: presetPoints('kiosk') }
-  ];
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -422,6 +418,19 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
+  }
+  function modArticle(m) {
+    if (m && m.a) return m.a;
+    var s = String((m && m.n) || ''), h = 0;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return 'MOD-' + Math.abs(h).toString(36);
+  }
+  function kindOfSet(set, it) {
+    if (it && it.kind) return it.kind;
+    if (!set) return 'dish';
+    if (set.id === 'mods') return 'mod';
+    if (set.id === 'snacks') return 'good';
+    return 'dish';
   }
   function money(n) { return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function maskDate(v) {
@@ -454,12 +463,11 @@
   }
   function findSet(id) { for (var i = 0; i < S.sets.length; i++) if (S.sets[i].id === id) return S.sets[i]; return null; }
   function findOrderSource(num) { for (var i = 0; i < S.orderSources.length; i++) if (String(S.orderSources[i].num) === String(num)) return S.orderSources[i]; return null; }
-  function presetPoints(kind) {
-    if (kind === 'all') return S.points.slice();
-    if (kind === 'kiosk') return S.points.filter(function (x) { return x.indexOf('Ван Груп') >= 0; });
-    return S.points.filter(function (x) { return x.indexOf('77 ') === 0; }).slice(0, 12);
+  function nextOrderNum() {
+    var max = 0;
+    S.orders.forEach(function (o) { if (Number(o.num) > max) max = Number(o.num); });
+    return max + 1;
   }
-  function findStoreSet(id) { for (var i = 0; i < S.storeSets.length; i++) if (S.storeSets[i].id === id) return S.storeSets[i]; return null; }
 
   /* ── Цены ─────────────────────────────────────────────────────────────── */
   function round1(v) { return Math.round(v); }
@@ -496,12 +504,22 @@
   function setOff(it, cat, on) {
     var k = key(it, cat);
     if (on) {
+      if (!S.draft.off[k]) {
+        if (!S.draft.offPrev) S.draft.offPrev = {};
+        S.draft.offPrev[k] = (k in S.draft.prices) ? S.draft.prices[k] : priceOf(it, cat);
+      }
       S.draft.off[k] = 1;
       if (!(k in S.draft.prices)) S.draft.prices[k] = 0;
     } else {
+      if (!S.draft.off[k] && !S.draft.absent[k]) return;
       delete S.draft.off[k];
       delete S.draft.absent[k];
-      if (!(k in S.draft.prices)) S.draft.prices[k] = 0;
+      if (S.draft.offPrev && (k in S.draft.offPrev)) {
+        S.draft.prices[k] = S.draft.offPrev[k];
+        delete S.draft.offPrev[k];
+      } else if (!(k in S.draft.prices)) {
+        S.draft.prices[k] = oldPrice(it, cat);
+      }
     }
   }
   function normalizeDraft(d) {
@@ -542,11 +560,11 @@
   }
   function roundBy(v) {
     if (v == null || isNaN(v)) return v;
-    if (S.calc.round === 'none') return v;
-    if (S.calc.round === 'n') { var n = S.calc.roundN > 0 ? S.calc.roundN : 5; return Math.ceil(v / n) * n; }
-    if (S.calc.round === '0.5') return Math.round(v * 2) / 2;
-    if (S.calc.round === '1') return Math.round(v);
-    return v;
+    var r = v;
+    if (S.calc.round === 'n') { var n = S.calc.roundN > 0 ? S.calc.roundN : 5; r = Math.ceil(v / n) * n; }
+    else if (S.calc.round === '0.5') r = Math.round(v * 2) / 2;
+    else if (S.calc.round === '1') r = Math.round(v);
+    return Math.round(r * 100) / 100;
   }
   function calcExactNum() {
     var v = parseFloat(String(S.calc.exact).replace(',', '.'));
@@ -610,13 +628,18 @@
     } else {
       srcSet = findSet(S.copyTemplateId);
       if (!srcSet) return out;
-      srcSet.items.forEach(function (x) { srcMap[x.a] = x; });
+    var srcItems = srcSet.items.map(function (x) {
+      var it = { n: x.n, s: x.s, a: x.a, p: x.p, kind: kindOfSet(srcSet, x), stores: (x.stores || []).slice(), prices: x.prices || {}, off: x.off || {} };
+      return it;
+    });
+    ((TMETA[srcSet.id] || {}).mods || []).forEach(function (m, mi) { srcItems.push(modToItem(m, mi)); });
+      srcItems.forEach(function (x) { srcMap[x.a] = x; });
       kind = 'template'; srcName = srcSet.name;
     }
     var selectedMode = selectedCount() > 0;
     var targets = [];
     if (!selectedMode && kind === 'template') {
-      srcSet.items.forEach(function (src) {
+      srcItems.forEach(function (src) {
         if (src.deleted) { S.copyDeletedCount++; return; }
         var existing = null;
         S.draft.items.forEach(function (it) { if (String(it.a) === String(src.a)) existing = it; });
@@ -671,26 +694,35 @@
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
   }
+  function modToItem(m, i) {
+    var prices = {}, off = {}, a = modArticle(m);
+    CATS.forEach(function (c) {
+      if (m.prices && Object.prototype.hasOwnProperty.call(m.prices, c.id)) prices[c.id] = m.prices[c.id];
+      else if (typeof m.p === 'number') prices[c.id] = m.p;
+      if (m.off && m.off[c.id]) off[c.id] = 1;
+    });
+    return { n: m.n, s: m.s || '', a: a, p: (typeof m.p === 'number' ? m.p : (prices.base || 0)), kind: 'mod', stores: (m.stores || []).slice(), prices: prices, off: off };
+  }
   function makeDraft(set) {
     var meta = set && TMETA[set.id] ? TMETA[set.id] : { type: 'new', tags: [], rule: 0, mods: [] };
+    var baseItems = set ? set.items.map(function (it) { return { n: it.n, s: it.s, a: it.a, p: it.p, kind: kindOfSet(set, it), stores: (it.stores || []).slice(), off: it.off || {} }; }) : [];
+    var modItems = set ? (meta.mods || []).map(function (m, mi) { return modToItem(m, mi); }) : [];
     var d = {
-      num: 128,
+      num: nextOrderNum(),
       status: 'draft',
       from: tomorrow(), to: '',
       comment: set ? 'Состав из шаблона «' + set.name + '»' : '',
       setId: set ? set.id : null,
       setName: set ? set.name : null,
-      items: set ? sortItems(set.items.map(function (it) { return { n: it.n, s: it.s, a: it.a, p: it.p, kind: it.kind || 'dish', stores: (it.stores || []).slice(), off: it.off || {} }; }).concat(meta.mods.map(function (m, mi) {
-        return { n: m.n, s: '', a: 'MOD' + (mi + 1), p: m.p, kind: 'mod' };
-      }))) : [],
+      items: set ? sortItems(baseItems.concat(modItems)) : [],
       points: [],
       pointsLabel: '',
       mode: 'fixed',
       rule: meta.rule || 0,
       tags: meta.tags.slice(),
       type: meta.type,
-      mods: meta.mods.map(function (m) { return { n: m.n, p: m.p }; }),
-      sel: {}, prices: {}, manual: {}, off: {}, absent: {}
+      mods: (meta.mods || []).map(function (m) { return { n: m.n, p: m.p }; }),
+      sel: {}, prices: {}, manual: {}, off: {}, absent: {}, offPrev: {}
     };
     if (set) {
       set.items.forEach(function (it) {
@@ -701,6 +733,15 @@
           d.prices[kk] = it.prices[cid];
           d.manual[kk] = true;
         });
+      });
+      (meta.mods || []).forEach(function (m, mi) {
+        var it = modToItem(m, mi), a = it.a;
+        Object.keys(it.prices || {}).forEach(function (cid) {
+          var kk = a + ':' + cid;
+          d.prices[kk] = it.prices[cid];
+          d.manual[kk] = true;
+        });
+        Object.keys(it.off || {}).forEach(function (cid) { d.off[a + ':' + cid] = 1; });
       });
     }
     return normalizeDraft(d);
@@ -717,14 +758,94 @@
     });
     return true;
   }
-  function openOrder(set) {
+  function openOrder(set, points) {
     S.draft = makeDraft(set);
+    S.setId = null;
+    if (points && points.length) {
+      S.draft.points = points.slice();
+      S.draft.pointsLabel = points.length + ' ' + plural(points.length, 'ресторан', 'ресторана', 'ресторанов');
+    }
     S.mode = 'order';
     S.view = 'order';
     S.tab = 'info';
     S.errors = [];
     S.serverError = false;
+    S.undo = null;
+    hideToast();
     captureBaseline();
+    render();
+  }
+  function startCreateWithStores(setId) {
+    S.createFromSetId = setId || null;
+    S.storePickForCreate = true;
+    S.storesDraft = [];
+    S.storesQ = '';
+    S.dialog = 'stores';
+    renderDialog();
+  }
+
+  function salePointsFor(it) {
+    var a = String(it.a || it.n || '');
+    var h = 0;
+    for (var i = 0; i < a.length; i++) h = (h * 31 + a.charCodeAt(i)) % 1000;
+    var b = h % 10;
+    if (b < 6) return S.points.slice(0, 14);
+    if (b < 9) return S.points.slice(6, 20);
+    return S.points.slice(0);
+  }
+
+  function buildOnSaleGroups(set) {
+    var base = makeDraft(set);
+    var groups = {};
+    S.points.forEach(function (p) {
+      var fit = base.items.filter(function (it) { return salePointsFor(it).indexOf(p) >= 0; });
+      if (!fit.length) return;
+      var sig = fit.map(function (it) { return it.a; }).sort().join('|');
+      if (!groups[sig]) groups[sig] = { points: [], items: fit };
+      groups[sig].points.push(p);
+    });
+    return Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) {
+      return b.points.length - a.points.length || b.items.length - a.items.length;
+    });
+  }
+
+  function startCreateFromSet(setId) {
+    var set = findSet(setId);
+    if (!set) return;
+    S.createFromSetId = setId;
+    S.createMode = 'all';
+    S.dialog = 'create-mode';
+    renderDialog();
+  }
+
+  function createFromTemplate() {
+    var set = findSet(S.createFromSetId);
+    if (!set) return;
+    if (S.createMode === 'all') {
+      S.dialog = null;
+      openOrder(set, S.points.slice());
+      toast('Черновик приказа создан из шаблона «' + set.name + '»');
+      return;
+    }
+    var groups = buildOnSaleGroups(set);
+    if (!groups.length) {
+      toast('Нет ресторанов, где позиции шаблона уже продаются', 'info');
+      return;
+    }
+    S.createdOrders = [];
+    groups.forEach(function (g) {
+      var d = makeDraft(set);
+      d.num = nextOrderNum();
+      d.items = g.items;
+      d.points = g.points.slice();
+      d.pointsLabel = g.points.length + ' ' + plural(g.points.length, 'ресторан', 'ресторана', 'ресторанов');
+      d.comment = 'Из шаблона «' + set.name + '»: только позиции, которые уже продаются в этих ресторанах';
+      addOrderToList(d);
+      S.createdOrders.push({ num: d.num, points: d.points.length, items: d.items.length });
+    });
+    S.view = 'orders';
+    S.tab = 'list';
+    S.dialog = 'created';
     render();
   }
   function openSetEdit(id) {
@@ -739,49 +860,127 @@
     S.tab = 'prices';
     S.errors = [];
     S.serverError = false;
+    S.undo = null;
+    hideToast();
     captureBaseline();
     render();
   }
-  function backToSets() {
+  function backToSets(keepChanges) {
+    if (!keepChanges && S.setId && S.baseline && TMETA[S.setId] && S.baseline.meta) {
+      restoreMetaSnapshot(S.baseline.meta);
+    }
     S.mode = 'order';
     S.setId = null;
     S.draft = null;
+    S.undo = null;
+    hideToast();
     S.view = 'sets';
     render();
   }
-  function saveSetDraft() {
+  function saveSetDraft(thenCreate) {
     var set = findSet(S.setId);
     if (!set) return;
     var items = S.draft.items.filter(function (it) { return it.kind !== 'mod'; }).map(function (it) {
       var prices = {}, off = {};
       CATS.forEach(function (c) {
+        var k = key(it, c.id);
         if (isOff(it, c.id)) off[c.id] = 1;
-        prices[c.id] = priceOf(it, c.id);
+        var pv;
+        if (isOff(it, c.id)) {
+          if (S.draft.offPrev && (k in S.draft.offPrev)) pv = S.draft.offPrev[k];
+          else if (k in S.draft.prices) pv = S.draft.prices[k];
+          else pv = oldPrice(it, c.id);
+        } else {
+          pv = priceOf(it, c.id);
+        }
+        prices[c.id] = pv;
       });
       return { n: it.n, s: it.s, a: it.a, p: it.p, kind: it.kind || 'dish', stores: (it.stores || []).slice(), prices: prices, off: off };
     });
     var mods = S.draft.items.filter(function (it) { return it.kind === 'mod'; }).map(function (m) {
-      return { n: m.n, p: priceOf(m, 'base') };
+      var prices = {}, off = {};
+      CATS.forEach(function (c) {
+        var k = key(m, c.id);
+        if (isOff(m, c.id)) off[c.id] = 1;
+        var pv;
+        if (isOff(m, c.id)) {
+          if (S.draft.offPrev && (k in S.draft.offPrev)) pv = S.draft.offPrev[k];
+          else if (k in S.draft.prices) pv = S.draft.prices[k];
+          else pv = oldPrice(m, c.id);
+        } else {
+          pv = priceOf(m, c.id);
+        }
+        prices[c.id] = pv;
+      });
+      return { n: m.n, s: m.s || '', a: m.a, p: priceOf(m, 'base'), prices: prices, off: off, stores: (m.stores || []).slice() };
     });
     set.items = items;
     if (TMETA[set.id]) TMETA[set.id].mods = mods;
     S.undo = null;
-    backToSets();
-    toast('Шаблон «' + set.name + '» сохранён');
+    hideToast();
+    if (thenCreate) {
+      var saved = findSet(S.setId);
+      toast('Шаблон «' + set.name + '» сохранён');
+      startCreateFromSet(saved.id);
+    } else {
+      backToSets(true);
+      toast('Шаблон «' + set.name + '» сохранён');
+    }
+  }
+  function draftFromOrderSource(o) {
+    var d = makeDraft(null);
+    d.num = o.num;
+    d.status = o.status || 'proveden';
+    d.from = toISO(o.from);
+    d.to = toISO(o.to || '');
+    d.comment = 'Из приказа № ' + o.num;
+    d.setName = o.set || null;
+    d.pointsLabel = o.points || '';
+    d.points = (o.points && o.points.indexOf('Вся сеть') >= 0) ? S.points.slice() : S.points.slice(0, Math.min(6, S.points.length));
+    d.items = (o.items || []).map(function (it) {
+      return { n: it.n, s: it.s || '', a: it.a, p: it.p, kind: it.kind || 'dish', stores: (it.stores || []).slice() };
+    });
+    d.prices = {}; d.manual = {}; d.off = {}; d.absent = {}; d.offPrev = {};
+    (o.items || []).forEach(function (it) {
+      CATS.forEach(function (c) {
+        var k = it.a + ':' + c.id;
+        if (it.prices && Object.prototype.hasOwnProperty.call(it.prices, c.id)) {
+          d.prices[k] = it.prices[c.id];
+          d.manual[k] = true;
+        }
+        if (it.off && it.off[c.id]) d.off[k] = 1;
+        if (it.missing && it.missing.indexOf(c.id) >= 0) d.absent[k] = 1;
+      });
+    });
+    return normalizeDraft(d);
   }
   function openExisting(o) {
-    var set = null;
-    for (var i = 0; i < S.sets.length; i++) if (S.sets[i].name === o.set) set = S.sets[i];
-    S.draft = makeDraft(set);
-    S.draft.num = o.num;
-    S.draft.status = o.status;
-    S.draft.from = toISO(o.from);
-    S.draft.to = toISO(o.to || '');
-    S.draft.pointsLabel = o.points;
-    S.draft.points = set ? S.points.slice(0, Math.min(6, S.points.length)) : [];
-    if (set && set.items && set.items.length !== o.items) S.draft.items = S.draft.items.slice(0, o.items);
+    var snap = S.orderSnapshots[o.num];
+    if (snap) {
+      S.draft = JSON.parse(JSON.stringify(snap));
+      S.draft.num = o.num;
+      S.draft.status = o.status;
+    } else {
+      var source = findOrderSource(o.num);
+      if (source) {
+        S.draft = draftFromOrderSource(source);
+      } else {
+        var set = null;
+        for (var i = 0; i < S.sets.length; i++) if (S.sets[i].name === o.set) set = S.sets[i];
+        S.draft = makeDraft(set);
+        S.draft.num = o.num;
+        S.draft.status = o.status;
+        S.draft.from = toISO(o.from);
+        S.draft.to = toISO(o.to || '');
+        S.draft.pointsLabel = o.points;
+        S.draft.points = set ? S.points.slice(0, Math.min(6, S.points.length)) : [];
+        if (set && set.items && set.items.length !== o.items) S.draft.items = S.draft.items.slice(0, o.items);
+      }
+    }
     S.view = 'order'; S.tab = 'info'; S.errors = []; S.serverError = false;
     S.mode = 'order';
+    S.undo = null;
+    hideToast();
     captureBaseline();
     render();
   }
@@ -789,12 +988,27 @@
   /* ── Рендер ───────────────────────────────────────────────────────────── */
   function render() {
     var app = $('#app');
+    var active = document.activeElement;
+    var focusKey = active && active.getAttribute ? active.getAttribute('data-inp') : null;
+    var focusStart = null;
+    try { focusStart = active && active.selectionStart; } catch (e) { focusStart = null; }
     if (S.view === 'orders') app.innerHTML = renderOrders();
     else if (S.view === 'sets') app.innerHTML = renderSets();
     else if (S.view === 'set-edit') app.innerHTML = renderSetEdit();
     else app.innerHTML = renderOrder();
     renderDialog();
     afterRender();
+    if (focusKey) {
+      var next = document.querySelector('[data-inp="' + focusKey + '"]');
+      if (next) {
+        next.focus();
+        try {
+          var pos = next.value.length;
+          if (focusStart != null && focusStart <= pos) pos = focusStart;
+          next.setSelectionRange(pos, pos);
+        } catch (e2) { /* поле без выделения */ }
+      }
+    }
   }
 
   function tabsHTML(items, active, act, action) {
@@ -819,7 +1033,7 @@
     var tab = S.tab === 'sets' ? 'sets' : 'list';
     var head = '<div class="iw-head"><div class="iw-head__row">' +
       '<h1 class="iw-title">Приказы об изменении прейскуранта</h1>' +
-      '<div class="iw-head__actions">' + (tab === 'sets' ? searchHTML('setsQ', S.setsQ, 'Название, метка, комментарий или тип') : searchHTML('q', S.q, 'Номер, шаблон, автор')) +
+      '<div class="iw-head__actions">' + (tab === 'sets' && S.emptySets ? '' : (tab === 'sets' ? searchHTML('setsQ', S.setsQ, 'Название или тип') : searchHTML('q', S.q, 'Номер, шаблон, автор'))) +
       (tab === 'list' ? '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new"><span class="ds-btn__label">Создать приказ</span></button>' : '') +
       '</div></div>' +
       tabsHTML([{ id: 'list', label: 'Все приказы' }, { id: 'sets', label: 'Шаблоны' }], tab, 'tab-orders',
@@ -865,7 +1079,7 @@
     if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">receipt_long</span><h3>Приказов нет</h3><p>Измените поиск или создайте приказ из шаблона.</p></div>';
 
     return '<div class="iw-main">' + banners +
-      '<div class="iw-toolbar"><span class="iw-hint">Приказ задаёт цены на дату начала. Состав берётся из шаблона, рестораны выбираются в приказе.</span>' +
+      '<div class="iw-toolbar"><span class="iw-hint">Приказ задаёт цены на дату начала. Состав берётся из шаблона, рестораны выбираются при создании приказа.</span>' +
       '<span class="iw-toolbar__right"><span class="iw-hint">Найдено: ' + rows.length + '</span></span></div>' +
       table +
       '</div>' +
@@ -881,16 +1095,30 @@
   }
 
   function bodySets() {
-    if (S.emptySets) {
+    if (S.loading) {
+      var sk = '';
+      for (var i = 0; i < 6; i++) sk += '<div class="iw-skel">' + Array(8).join().split(',').map(function () { return '<span class="iw-skel__bar"></span>'; }).join('') + '</div>';
+      return '<div class="iw-main"><div class="iw-toolbar"><span class="iw-hint">Загрузка шаблонов…</span></div><div class="iw-tbl">' + sk + '</div></div>';
+    }
+    if (S.serverError) {
+      return '<div class="iw-main"><div class="iw-banners"><div class="ds-banner ds-banner--negative ds-banner--horizontal"><span class="ds-banner__text">Не удалось загрузить шаблоны.</span>' +
+        '<span class="ds-banner__buttons"><span class="ds-btn-group ds-btn-group--horizontal"><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--filled" data-act="retry"><span class="ds-btn__label">Повторить</span></button></span></span></div></div></div>';
+    }
+    if (S.emptySets || !S.sets.length) {
       return '<div class="iw-main"><div class="iw-empty"><span class="material-icons">inventory_2</span>' +
-        '<h3>Шаблонов пока нет</h3><p>Шаблон — это состав позиций, модификаторы, цены, доступность и рестораны. Создайте шаблон и добавьте в него позиции.</p>' +
-        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="go-orders"><span class="ds-btn__label">К приказам</span></button></div></div>';
+        '<h3>Шаблонов пока нет</h3><p>Шаблон — это состав позиций, модификаторы и фиксированные цены без дат. Рестораны выбираются при создании приказа из шаблона. Нажмите «Создать шаблон».</p>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="new-set"><span class="ds-btn__label">Создать шаблон</span></button></div></div>';
     }
     var rows = S.sets.filter(function (s) {
       var m = TMETA[s.id] || { type: 'new' };
       if (!S.setsQ) return true;
-      var hay = [s.name, (m.tags || []).join(' '), m.comment || '', TYPE_LABEL[m.type] || ''].join(' ').toLowerCase();
+      var hay = [s.name, TYPE_LABEL[m.type] || ''].join(' ').toLowerCase();
       return hay.indexOf(S.setsQ.toLowerCase()) >= 0;
+    }).sort(function (a, b) {
+      var pa = (TMETA[a.id] && TMETA[a.id].pinned) ? 1 : 0;
+      var pb = (TMETA[b.id] && TMETA[b.id].pinned) ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return a.name.localeCompare(b.name, 'ru');
     });
     var table = '<div class="iw-tbl iw-tbl--sets"><div class="iw-tbl__head">' +
       ['Шаблон', 'Тип', 'Позиций', 'Модиф.', 'Автор', ''].map(function (h, i) {
@@ -901,15 +1129,15 @@
         return '<div class="iw-row" data-act="open-set" data-id="' + s.id + '">' +
           '<div class="iw-cell iw-cell--setname" title="' + esc(s.name) + '"><span class="iw-link">' + esc(s.name) + '</span></div>' +
           '<div class="iw-cell iw-cell--muted">' + (TYPE_LABEL[m.type] || 'Новинки') + '</div>' +
-          '<div class="iw-cell iw-cell--num">' + s.items.length + '</div>' +
-          '<div class="iw-cell iw-cell--num">' + (m.mods ? m.mods.length : 0) + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + (s.items.length + (m.mods ? m.mods.length : 0)) + '</div>' +
+          '<div class="iw-cell iw-cell--num">' + (s.items.filter(function (x) { return kindOfSet(s, x) === 'mod'; }).length + (m.mods ? m.mods.length : 0)) + '</div>' +
           '<div class="iw-cell iw-cell--muted iw-cell--nowrap">' + esc(s.author) + '</div>' +
-          '<div class="iw-cell iw-cell--actions"><button class="ds-btn ds-btn--s ds-btn--accent ds-btn--outlined" data-act="from-set" data-id="' + s.id + '"><span class="ds-btn__label">Создать приказ</span></button><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" data-act="del-set" data-id="' + s.id + '"><span class="ds-btn__label">Удалить</span></button></div>' +
+          '<div class="iw-cell iw-cell--actions"><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" data-act="toggle-pin" data-id="' + s.id + '" title="' + (m.pinned ? 'Открепить' : 'Закрепить') + '"><span class="ds-btn__icon"><span class="material-icons" style="font-size:18px">push_pin</span></span></button><button class="ds-btn ds-btn--s ds-btn--accent ds-btn--outlined" data-act="from-set" data-id="' + s.id + '"><span class="ds-btn__label">Создать приказ</span></button><button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" type="button" data-act="del-set" data-id="' + s.id + '"><span class="ds-btn__label">Удалить</span></button></div>' +
           '</div>';
       }).join('') + '</div>';
     if (!rows.length) table = '<div class="iw-empty"><span class="material-icons">search_off</span><h3>Ничего не найдено</h3><p>Измените поиск или название шаблона.</p></div>';
     return '<div class="iw-main"><div class="iw-toolbar">' +
-      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, цены и доступность. Даты задаются при применении, рестораны можно ограничить у выбранных позиций. Всего шаблонов: <b>' + S.sets.length + '</b>.</span></div>' +
+      '<span class="iw-hint">Шаблоны — заготовки приказов: состав, цены и доступность. Даты и рестораны задаются при создании приказа из шаблона. Всего шаблонов: <b>' + S.sets.length + '</b>.</span></div>' +
       table + '</div>';
   }
 
@@ -929,12 +1157,7 @@
       : '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--text" data-act="tag-add"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Добавить метку</span></button>';
     return '<div class="iw-set-tags"><span class="iw-set-meta__label">Метки</span>' + (tags || '<span class="iw-hint" style="margin:0">Меток пока нет</span>') + input + '</div>';
   }
-  function setMetaHTML(set) {
-    var m = setMetaOf(set);
-    return '<div class="iw-set-meta"><div class="iw-set-meta__row">' + editableSetTags(set) + '</div>' +
-      '<div class="iw-set-meta__row"><label class="iw-set-meta__label" for="setComment">Комментарий</label>' +
-      '<textarea class="iw-input iw-set-comment" id="setComment" rows="2" placeholder="Зачем этот шаблон и что учесть при применении" data-inp="set-comment">' + esc(m.comment || '') + '</textarea></div></div>';
-  }
+  function setMetaHTML(set) { return ''; }
 
   function addSetTag() {
     var val = (S.tagDraft || '').trim();
@@ -1007,7 +1230,7 @@
     return '<div class="iw-main">' + bannersHTML() +
       '<div class="iw-card">' +
       '<h2 class="iw-card__title">Параметры приказа</h2>' +
-      '<p class="iw-hint" style="margin:0 0 16px">Из шаблона переносятся состав, цены, доступность и ограничения позиций. Рестораны выбираются при создании приказа; изменить выбор можно здесь. Дата начала по умолчанию — следующий день.</p>' +
+      '<p class="iw-hint" style="margin:0 0 16px">Из шаблона переносятся состав, цены и доступность. Рестораны выбираются при создании приказа; изменить выбор можно здесь. Дата начала по умолчанию — следующий день.</p>' +
       '<div class="iw-form">' +
       '<div class="iw-field"><label class="iw-label" for="from">Дата начала</label><input class="iw-input" id="from" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.from) + '" data-inp="from"></div>' +
       '<div class="iw-field"><label class="iw-label" for="to">Дата окончания</label><input class="iw-input" id="to" type="text" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="' + esc(d.to) + '" data-inp="to"><span class="iw-support">Можно не заполнять</span></div>' +
@@ -1021,15 +1244,6 @@
       '</div>' + footerHTML('info');
   }
 
-  function savedSetsHTML() {
-    if (!S.storeSets.length) return '';
-    var chipsets = S.storeSets.map(function (ss) {
-      return '<span class="ds-chips ds-chips--outlined"><span class="ds-chips__chip-container" data-act="apply-store-set" data-id="' + esc(ss.id) + '" title="Применить набор"><span class="ds-chips__chip-text">' + esc(ss.name) + ' · ' + ss.ids.length + '</span></span>' +
-        '<span class="ds-chips__close" data-act="del-store-set" data-id="' + esc(ss.id) + '" title="Удалить набор"><span class="ds-chips__icon"><span class="material-icons" style="font-size:16px">close</span></span></span></span>';
-    }).join('');
-    return '<div class="iw-row-chips" style="margin-bottom:8px"><span class="iw-hint" style="margin-right:4px">Мои наборы:</span>' + chipsets + '</div>';
-  }
-
   function bodyStores() {
     var d = S.draft;
     var chips = d.points.length ? d.points.map(function (p) {
@@ -1039,37 +1253,27 @@
 
     return '<div class="iw-main">' + bannersHTML() +
       '<div class="iw-card"><h2 class="iw-card__title">Рестораны приказа</h2>' +
-      '<p class="iw-hint" style="margin:0 0 12px">Набор точек запоминает выбор и применяется в следующих приказах. В набор попадают только рестораны.</p>' +
+      '<p class="iw-hint" style="margin:0 0 12px">Выберите рестораны, в которых действует приказ. Без выбора приказ не создаётся.</p>' +
       '<div class="iw-presets">' +
-      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="all"><span class="ds-btn__label">Вся сеть (' + S.points.length + ')</span></button>' +
-      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="kiosk"><span class="ds-btn__label">Киоски (3)</span></button>' +
-      '<button class="ds-btn ds-btn--s ds-btn--neutral ds-btn--outlined" data-act="preset" data-p="msk"><span class="ds-btn__label">Москва (12)</span></button>' +
-      '<button class="ds-btn ds-btn--s ds-btn--accent ds-btn--filled" data-act="pick-stores"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
+      '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="pick-stores"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
       '</div>' +
-      savedSetsHTML() +
       '<div class="iw-row-chips">' + chips + '</div></div>' +
-      '<div class="iw-card"><h2 class="iw-card__title">Набор точек</h2>' +
-      '<p class="iw-hint" style="margin:0 0 12px">Сохраните текущий выбор под именем — набор появится в списке выше и его можно применить к следующему приказу. В набор попадают только рестораны. Сохранено наборов: <b>' + S.storeSets.length + '</b>.</p>' +
-      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="save-points"' + (d.points.length ? '' : ' disabled') + '><span class="ds-btn__icon"><span class="material-icons">bookmark_add</span></span><span class="ds-btn__label">Сохранить набор точек</span></button></div>' +
       '</div>' + footerHTML('stores');
   }
 
   function bodyPrices() {
     var d = S.draft, isSet = S.mode === 'set';
     if (!d.items.length) {
-      var emptyActions = isSet ? '<div class="iw-toolbar"><span class="iw-hint">Пока позиций нет. Рестораны и копирование доступны сразу — можно выбрать рестораны для шаблона или скопировать готовый шаблон.</span><span class="iw-toolbar__right">' +
-        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="item-stores"><span class="ds-btn__icon"><span class="material-icons">storefront</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
-        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="copy-prices"><span class="ds-btn__icon"><span class="material-icons">content_copy</span></span><span class="ds-btn__label">Копировать цены и позиции</span></button>' +
-        '</span></div>' : '';
+      var emptyActions = '';
       var empty = isSet
-        ? '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В шаблоне нет позиций</h3><p>Добавьте позиции из номенклатуры или скопируйте готовый шаблон.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-nom"><span class="ds-btn__label">Добавить позиции</span></button></div>'
-        : '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В приказе нет позиций</h3><p>Добавьте позиции из категории или создайте приказ из шаблона.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-items"><span class="ds-btn__label">Добавить из шаблона</span></button></div>';
+        ? '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В шаблоне нет позиций</h3><p>Добавьте позиции из номенклатуры.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-nom"><span class="ds-btn__label">Добавить позиции</span></button></div>'
+        : '<div class="iw-empty"><span class="material-icons">playlist_add</span><h3>В приказе нет позиций</h3><p>Добавьте позиции из номенклатуры или создайте приказ из шаблона.</p><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="add-items"><span class="ds-btn__label">Добавить из шаблона</span></button></div>';
       return '<div class="iw-main">' + bannersHTML() + emptyActions + empty + '</div>' + footerHTML('prices');
     }
     var head = '<div class="iw-tbl__head iw-tbl__head--prices">' +
       '<div class="iw-group-cell" style="grid-column:1 / span 6;grid-row:1"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" id="checkAll"' + (selectedCount() === d.items.length && d.items.length ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label><span>Позиция</span></div>' +
       CATS.map(function (c, ci) {
-        return '<div class="iw-cat" style="grid-column:' + (7 + ci) + ';grid-row:1 / span 2">' + c.name + (isSet ? '' : '<span>' + (c.markup > 0 ? '+' : '') + c.markup + '% к базовому</span>') + '</div>';
+        return '<div class="iw-cat" style="grid-column:' + (7 + ci) + ';grid-row:1 / span 2">' + c.name + ((isSet || !c.markup) ? '' : '<span>+' + c.markup + '% к базовому</span>') + '</div>';
       }).join('') +
       '<div class="ds-table-header-cell" style="grid-column:1;grid-row:2"></div>' +
       '<div class="ds-table-header-cell" style="grid-column:2;grid-row:2">№</div><div class="ds-table-header-cell" style="grid-column:3;grid-row:2">Наименование</div><div class="ds-table-header-cell" style="grid-column:4;grid-row:2">Размер</div><div class="ds-table-header-cell" style="grid-column:5;grid-row:2">Артикул</div><div class="ds-table-header-cell" style="grid-column:6;grid-row:2">Тип</div>' +
@@ -1079,7 +1283,7 @@
       var cells = CATS.map(function (c) {
         var k = key(it, c.id);
         if (isOff(it, c.id)) {
-          return '<div class="iw-cell iw-price iw-price--off"><button class="iw-offbtn" type="button" data-act="cell-on" data-k="' + esc(k) + '" title="Включить в продажу">Нет в продаже</button></div>';
+          return '<div class="iw-cell iw-price iw-price--off"><span class="iw-offstate">Нет в продаже</span><button class="iw-offbtn" type="button" data-act="cell-on" data-k="' + esc(k) + '" title="Включить в продажу">Включить в продажу</button></div>';
         }
         var pv = priceOf(it, c.id);
         return '<div class="iw-cell iw-price' + (isManual(it, c.id) ? ' iw-price--manual' : '') + (Number(pv) === 0 ? ' iw-price--zero' : '') + '"><input type="text" inputmode="decimal" value="' + esc(pv) + '" placeholder="0" data-inp="price" data-k="' + esc(k) + '" aria-label="' + esc(c.name) + ' · базовая цена"><button class="iw-offx" type="button" data-act="cell-off" data-k="' + esc(k) + '" title="Исключить из продажи" aria-label="Исключить из продажи">×</button></div>';
@@ -1087,7 +1291,7 @@
       return '<div class="iw-row">' +
         '<div class="iw-cell iw-cell--center"><label class="ds-checkbox"><input class="ds-checkbox__input" type="checkbox" data-inp="sel" data-k="' + i + '"' + (d.sel[i] ? ' checked' : '') + '><span class="ds-checkbox__box"></span></label></div>' +
         '<div class="iw-cell iw-cell--num">' + (i + 1) + '</div>' +
-        '<div class="iw-cell iw-cell--item" title="' + esc(it.n) + '"><span class="iw-itemname">' + esc(it.n) + '</span>' + ((it.stores && it.stores.length) ? '<span class="iw-scope" title="' + esc(scopeTitle(it)) + '"><span class="material-icons">storefront</span>' + esc(scopeLabel(it)) + '</span>' : '') + '</div>' +
+        '<div class="iw-cell iw-cell--item" title="' + esc(it.n) + '"><span class="iw-itemname">' + esc(it.n) + '</span></div>' +
         '<div class="iw-cell iw-cell--muted">' + esc(it.s || '—') + '</div>' +
         '<div class="iw-cell iw-cell--muted">' + esc(String(it.a).indexOf('MOD') === 0 ? '—' : it.a) + '</div>' +
         '<div class="iw-cell iw-cell--muted">' + (it.kind === 'mod' ? 'Модификатор' : it.kind === 'good' ? 'Товар' : 'Блюдо') + '</div>' + cells + '</div>';
@@ -1096,22 +1300,16 @@
     var modePanel = '<div class="iw-card" style="padding:12px 16px;margin-bottom:8px">' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
       '<span class="iw-label" style="margin:0">' + (isSet ? 'Фиксированная цена шаблона' : 'Цены шаблона') + '</span>' +
-      '<span class="iw-hint" style="margin:0">' + (isSet ? 'Для каждой позиции задаётся фиксированное число в каждой ценовой категории. При применении переносится это число; пересчёта по процентам нет.' : 'В шаблоне хранятся фиксированные числа. Если цены в сети изменятся до запуска, приказ поставит значения из шаблона.') + '</span>' +
+      '<span class="iw-hint" style="margin:0">' + (isSet ? 'Для каждой позиции задаётся одно фиксированное число в базовом прайс-листе. При применении переносится это число.' : 'В шаблоне хранятся фиксированные числа. Если цены в сети изменятся до запуска, приказ поставит значения из шаблона.') + '</span>' +
       '</div></div>';
     var selAttr = selectedCount() ? '' : ' disabled title="Отметьте позиции"';
     return '<div class="iw-main">' + bannersHTML() + modePanel +
-      '<div class="iw-toolbar"><span class="iw-hint">' + (isSet ? 'Цены, доступность и рестораны сохранятся в шаблоне и перенесутся в приказ. Рестораны можно выбрать для всего шаблона или для отмеченных позиций. Изменение пометит ячейку.' : 'Базовая цена — та, что уйдёт в прейскурант точки. Пересчитайте по наценке или измените вручную: изменение пометит ячейку.') + '</span>' +
+      '<div class="iw-toolbar"><span class="iw-hint">' + (isSet ? 'Цены и доступность сохранятся в шаблоне и перенесутся в приказ. Рестораны выбираются при создании приказа из шаблона.' : 'Цена уйдёт в прейскурант точки при создании приказа.') + '</span>' +
       '<span class="iw-toolbar__right">' +
       (isSet ? '' : '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-items"><span class="ds-btn__icon"><span class="material-icons">add</span></span><span class="ds-btn__label">Добавить из шаблона</span></button>') +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="add-nom"><span class="ds-btn__icon"><span class="material-icons">playlist_add</span></span><span class="ds-btn__label">Добавить позиции</span></button>' +
-      (isSet ? '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="item-stores"><span class="ds-btn__icon"><span class="material-icons">storefront</span></span><span class="ds-btn__label">Выбрать рестораны</span></button>' +
-        '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="copy-prices"><span class="ds-btn__icon"><span class="material-icons">content_copy</span></span><span class="ds-btn__label">Копировать цены и позиции</span></button>' : '') +
       '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="calc-exact"' + selAttr + '><span class="ds-btn__icon"><span class="material-icons">sell</span></span><span class="ds-btn__label">Установить цену</span></button>' +
-      '<div class="iw-split" id="editSplit"><button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="edit-menu"' + selAttr + ' aria-haspopup="menu" aria-expanded="false"><span class="ds-btn__icon"><span class="material-icons">tune</span></span><span class="ds-btn__label">Изменение цен и доступности</span><span class="iw-split__caret">▾</span></button>' +
-      '<div class="iw-split__menu" id="editMenu" role="menu">' +
-      '<button type="button" role="menuitem" data-act="calc" data-mode="price"><strong>Изменить цену</strong><span>Цены в выбранных категориях</span></button>' +
-      '<button type="button" role="menuitem" data-act="calc" data-mode="avail"><strong>Изменить доступность</strong><span>Исключить из продажи или включить</span></button>' +
-      '</div></div>' +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="calc" data-mode="avail"' + selAttr + '><span class="ds-btn__icon"><span class="material-icons">visibility</span></span><span class="ds-btn__label">Изменить доступность</span></button>' +
       '</span></div>' +
       '<div class="iw-tbl iw-tbl--prices">' + head + rows + '</div>' +
       '<div class="iw-addrow" data-act="add-one" role="button" tabindex="0"><span class="material-icons">add</span><span>Добавить позицию</span><span class="iw-hint" style="margin:0">построчно, из номенклатуры</span></div>' +
@@ -1129,7 +1327,7 @@
       '<span class="iw-foot__stat">Нет в продаже: <b>' + offCount() + '</b></span>' +
       (S.mode === 'set' ? '' : '<span class="iw-foot__stat">Ресторанов: <b>' + d.points.length + '</b></span>') +
       '<span class="iw-foot__actions">' +
-      (dirty ? '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--text ds-btn--icon" data-act="reset-draft" title="Сбросить изменения" aria-label="Сбросить изменения"><span class="ds-btn__icon"><span class="material-icons">info</span></span></button>' : '') +
+      '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--text ds-btn--icon" data-act="reset-draft"' + (dirty ? '' : ' disabled') + ' title="Сбросить изменения" aria-label="Сбросить изменения"><span class="ds-btn__icon"><span class="material-icons">info</span></span></button>' +
       (S.undo ? '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--text ds-btn--icon" data-act="undo" title="Отменить действие" aria-label="Отменить действие"><span class="ds-btn__icon"><span class="material-icons">undo</span></span></button>' : '') +
       (S.mode === 'set'
         ? '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="back-sets"><span class="ds-btn__label">Отмена</span></button>' +
@@ -1147,17 +1345,19 @@
     ov.hidden = false;
     var isCalc = S.dialog === 'calc';
     ov.className = 'iw-overlay' + (isCalc ? ' iw-overlay--drawer' : '');
-    dlg.className = isCalc ? 'iw-drawer iw-editor' : 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' || S.dialog === 'item-stores' || S.dialog === 'copy-prices' ? ' iw-dialog--wide' : '');
+    dlg.className = isCalc ? 'iw-drawer iw-editor' : 'ds-dialog-view iw-dialog' + (S.dialog === 'pick' || S.dialog === 'stores' || S.dialog === 'item-stores' || S.dialog === 'copy-prices' || S.dialog === 'create-mode' || S.dialog === 'created' ? ' iw-dialog--wide' : '');
     if (S.dialog === 'new') dlg.innerHTML = dialogNew();
     else if (S.dialog === 'new-set') dlg.innerHTML = dialogNewSet();
     else if (S.dialog === 'del-set') dlg.innerHTML = dialogDelSet();
+    else if (S.dialog === 'unsaved') dlg.innerHTML = dialogUnsaved();
     else if (S.dialog === 'pick') dlg.innerHTML = dialogPick();
+    else if (S.dialog === 'create-mode') dlg.innerHTML = dialogCreateMode();
+    else if (S.dialog === 'created') dlg.innerHTML = dialogCreated();
     else if (S.dialog === 'stores') dlg.innerHTML = dialogStores();
     else if (S.dialog === 'item-stores') dlg.innerHTML = dialogItemStores();
     else if (S.dialog === 'copy-prices') dlg.innerHTML = dialogCopyPrices();
     else if (S.dialog === 'nomen') dlg.innerHTML = dialogNomen();
     else if (S.dialog === 'calc') dlg.innerHTML = dialogCalc();
-    else if (S.dialog === 'save-points') dlg.innerHTML = dialogSavePoints();
     else if (S.dialog === 'intersect') dlg.innerHTML = dialogIntersect();
   }
   function dlgHead(title, desc) {
@@ -1174,7 +1374,7 @@
     var opts = [
       { id: 'set', title: 'Из шаблона', desc: 'Состав, модификаторы и цены из шаблона. Даты и рестораны — заново, дата начала подставится на следующий день.' },
       { id: 'copy', title: 'Копия приказа', desc: 'Состав прошлого приказа. Рестораны и даты не копируются.' },
-      { id: 'empty', title: 'Пустой приказ', desc: 'Позиции добавляются из категории или вручную.' }
+      { id: 'empty', title: 'Пустой приказ', desc: 'Позиции добавляются из номенклатуры или вручную.' }
     ];
     return dlgHead('Новый приказ', 'Как соберём состав приказа') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
@@ -1207,6 +1407,15 @@
         '<button class="ds-btn ds-btn--m ds-btn--negative ds-btn--filled" data-act="confirm-del-set"><span class="ds-btn__label">Удалить</span></button>');
   }
 
+  function dialogUnsaved() {
+    return dlgHead('Есть несохранённые изменения', 'Сначала сохраните изменения шаблона — потом создадим приказ') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">В шаблоне есть изменения, которые ещё не сохранены. Приказ создаётся только по сохранённой версии шаблона.</span></div>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-and-create"><span class="ds-btn__label">Сохранить и создать</span></button>');
+  }
+
   function dialogPick() {
     var rows = S.sets.filter(function (s) {
       return !S.pickQ || s.name.toLowerCase().indexOf(S.pickQ.toLowerCase()) >= 0;
@@ -1214,7 +1423,7 @@
     var append = S.pickMode === 'append';
     return dlgHead(append ? 'Добавить позиции из шаблона' : 'Выбрать шаблон', append ? 'Состав и модификаторы добавятся к позициям приказа' : 'Шаблоны OnePriceCoffee: состав, цены и доступность') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
-      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название шаблона или метка" value="' + esc(S.pickQ) + '" data-inp="pickQ"></span></span></div>' +
+      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название шаблона" value="' + esc(S.pickQ) + '" data-inp="pickQ"></span></span></div>' +
       '<div class="iw-pick-list">' + (rows.length ? rows.map(function (s) {
         return '<div class="iw-pick-row' + (S.pickId === s.id ? ' iw-pick-row--on' : '') + '" data-act="pick-set" data-id="' + s.id + '">' +
           '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="set" ' + (S.pickId === s.id ? 'checked' : '') + '><span class="ds-radio__box"></span></span>' +
@@ -1228,22 +1437,27 @@
   }
 
   function nomenclature() {
-    var seen = {}, out = [];
-    S.sets.forEach(function (set) {
+    var out = [];
+    var seen = {};
+    function scan(set, onlyMod) {
       var kind = set.id === 'mods' ? 'mod' : set.id === 'snacks' ? 'good' : 'dish';
       set.items.forEach(function (it) {
-        var k = it.n + '|' + it.s;
+        var ik = it.kind || kind;
+        if (onlyMod && ik !== 'mod') return;
+        var k = it.a;
         if (seen[k]) return;
         seen[k] = 1;
-        out.push({ n: it.n, s: it.s, a: it.a, p: it.p, kind: it.kind || kind });
+        out.push({ n: it.n, s: it.s, a: it.a, p: it.p, kind: ik });
       });
-    });
+    }
+    S.sets.forEach(function (set) { scan(set, true); });
+    S.sets.forEach(function (set) { scan(set, false); });
     Object.keys(TMETA).forEach(function (id) {
       (TMETA[id].mods || []).forEach(function (m, i) {
-        var k = m.n + '|';
+        var k = modArticle(m);
         if (seen[k]) return;
         seen[k] = 1;
-        out.push({ n: m.n, s: '', a: 'MOD' + id + i, p: m.p, kind: 'mod' });
+        out.push({ n: m.n, s: '', a: modArticle(m), p: m.p, kind: 'mod' });
       });
     });
     return out.sort(function (a, b) { return a.n.localeCompare(b.n, 'ru'); });
@@ -1258,7 +1472,7 @@
     var picked = Object.keys(S.nomSel).filter(function (k) { return S.nomSel[k]; }).length;
     return dlgHead(one ? 'Добавить позицию' : 'Добавить позиции', 'Блюда, товары и модификаторы — один список номенклатуры') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
-      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" style="width:100%" placeholder="Наименование или артикул" value=""' + esc(S.nomQ || '') + '" data-inp="nomQ"></span></span></div>' +
+      '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" style="width:100%" placeholder="Наименование или артикул" value="' + esc(S.nomQ || '') + '" data-inp="nomQ"></span></span></div>' +
       '<div class="iw-pick-list" id="nomList" style="max-height:420px">' + (rows.length ? rows.map(function (x) {
         var on = !!S.nomSel[x.a];
         return '<label class="iw-pick-row' + (on ? ' iw-pick-row--on' : '') + '" data-act="nom-toggle" data-k="' + esc(x.a) + '" data-name="' + esc(x.n) + '">' +
@@ -1274,6 +1488,44 @@
       dlgFoot('<span class="iw-hint" style="margin-right:auto">' + (one ? 'Выберите одну позицию' : 'Выбрано: <b>' + picked + '</b>') + '</span>' +
         '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
         '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="nom-add"' + (picked ? '' : ' disabled') + '><span class="ds-btn__label">' + (one ? 'Добавить' : 'Добавить' + (picked ? ' (' + picked + ')' : '')) + '</span></button>');
+  }
+
+  function dialogCreateMode() {
+    var set = findSet(S.createFromSetId);
+    if (!set) return '';
+    var groups = buildOnSaleGroups(set);
+    var itemsCount = makeDraft(set).items.length;
+    var allDesc = 'Один приказ на всю сеть: ' + S.points.length + ' ' + plural(S.points.length, 'ресторан', 'ресторана', 'ресторанов') + ', ' + itemsCount + ' ' + plural(itemsCount, 'позиция', 'позиции', 'позиций') + ' шаблона.';
+    var saleDesc = groups.length
+      ? 'Система создаст ' + groups.length + ' ' + plural(groups.length, 'приказ', 'приказа', 'приказов') + ': ресторанов ' + groups.map(function (g) { return g.points.length; }).join(', ') + ', позиций ' + groups.map(function (g) { return g.items.length; }).join(', ') + '.'
+      : 'Нет ресторанов, где позиции шаблона уже продаются.';
+    return dlgHead('Создать приказ из шаблона', 'Выберите, в каких ресторанах применить шаблон «' + set.name + '»') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<label class="iw-choice' + (S.createMode === 'all' ? ' iw-choice--on' : '') + '" data-act="create-mode" data-id="all">' +
+        '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="createmode"' + (S.createMode === 'all' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>' +
+        '<span class="iw-choice__text"><span class="iw-choice__title">Во все рестораны</span><span class="iw-choice__desc">' + allDesc + '</span></span></label>' +
+      '<label class="iw-choice' + (S.createMode === 'on-sale' ? ' iw-choice--on' : '') + '" data-act="create-mode" data-id="on-sale" style="margin-top:8px">' +
+        '<span class="ds-radio" style="margin-top:2px"><input class="ds-radio__input" type="radio" name="createmode"' + (S.createMode === 'on-sale' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>' +
+        '<span class="iw-choice__text"><span class="iw-choice__title">Только где позиция уже в продаже</span><span class="iw-choice__desc">' + saleDesc + '</span></span></label>' +
+      '</div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
+        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="create-apply"' + (S.createMode === 'on-sale' && !groups.length ? ' disabled' : '') + '><span class="ds-btn__label">' + (S.createMode === 'all' ? 'Создать приказ' : 'Создать приказы') + '</span></button>');
+  }
+
+  function dialogCreated() {
+    var rows = S.createdOrders || [];
+    var body = rows.map(function (r) {
+      return '<div class="iw-row" style="grid-template-columns:80px 1fr 1fr">' +
+        '<div class="iw-cell iw-cell--num">№ ' + r.num + '</div>' +
+        '<div class="iw-cell">' + r.points + ' ' + plural(r.points, 'ресторан', 'ресторана', 'ресторанов') + '</div>' +
+        '<div class="iw-cell">' + r.items + ' ' + plural(r.items, 'позиция', 'позиции', 'позиций') + '</div>' +
+        '</div>';
+    }).join('');
+    return dlgHead('Создано приказов: ' + rows.length, 'Каждый приказ содержит только те позиции, которые уже продаются в его ресторанах') +
+      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
+      '<div class="iw-tbl">' + body + '</div></div></div>' +
+      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="created-list"><span class="ds-btn__label">К списку приказов</span></button>' +
+        (rows.length ? '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="open-created" data-num="' + rows[0].num + '"><span class="ds-btn__label">Открыть первый</span></button>' : ''));
   }
 
   function dialogStores() {
@@ -1314,7 +1566,7 @@
         '<span class="ds-checkbox" style="margin-top:2px"><input class="ds-checkbox__input" type="checkbox"' + (on ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
         '<span class="iw-pick-row__main"><span class="iw-pick-row__name">' + esc(pointLabel(p)) + '</span><span class="iw-pick-row__meta">' + esc((p.match(/^\d+/) || ['—'])[0]) + ' · ' + (/Ван Груп|киоск/i.test(p) ? 'Киоск' : 'Кофейня') + '</span></span></label>';
     }).join('');
-    return dlgHead(scopeAll ? 'Рестораны шаблона' : 'Рестораны для выбранных позиций', scopeAll ? 'Отметьте рестораны, в которых действует весь шаблон' : 'Отметьте рестораны, в которых действуют цены выбранных позиций') +
+    return dlgHead(scopeAll ? 'Рестораны шаблона' : 'Рестораны для выбранных позиций', scopeAll ? 'Отметьте рестораны, в которых действует весь шаблон' : 'Отметьте рестораны, в которых действуют цены и доступность выбранных позиций') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
       '<div class="iw-hint" style="padding:10px 12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">Если не выбрать ни одного ресторана, позиции действуют во всей сети. Ограничение заменит текущее ' + (scopeAll ? 'у всех позиций шаблона' : 'у всех выбранных позиций') + '.</div>' +
       (S.itemStoresMixed ? '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">У выбранных позиций разные рестораны. Новый выбор заменит ограничение у всех.</span></div>' : '') +
@@ -1370,9 +1622,10 @@
     var others = S.sets.filter(function (x) { return x.id !== S.setId; });
     if (!S.copyTemplateId || !findSet(S.copyTemplateId) || S.copyTemplateId === S.setId) S.copyTemplateId = others.length ? others[0].id : '';
     if (!S.copyOrderNum || !findOrderSource(S.copyOrderNum)) S.copyOrderNum = S.orderSources.length ? S.orderSources[0].num : '';
-    var rows = copyPreviewRows(), totals = copyTotals(rows), total = selectedCount() || (S.copySource === 'template' ? rows.length : S.draft.items.length), shown = rows.slice(0, 6), deleted = S.copyDeletedCount || 0;
+    var rows = copyPreviewRows(), totals = copyTotals(rows), total = selectedCount() || (S.copySource === 'template' ? rows.length : S.draft.items.length), shown = rows, deleted = S.copyDeletedCount || 0;
     var noSelection = selectedCount() === 0;
     var newCount = rows.filter(function (r) { return r.isNew; }).length;
+    var matchedCount = rows.length - newCount;
     var orderRows = S.orderSources.map(function (x) {
       return copySourceRow('order', x, String(x.num) === String(S.copyOrderNum), S.copyOrderQ);
     }).join('');
@@ -1384,10 +1637,15 @@
       if (cell.state === 'zero') return '<div class="iw-copy-cell--zero" title="0 ₽ — будет скопирован">0</div>';
       return '<div>' + cell.v + ' ₽</div>';
     };
+    var miss = noSelection
+      ? (S.copySource === 'template'
+        ? 'Совпадений нет: в источнике нет позиций. Новые позиции не добавятся.'
+        : 'Совпадений нет: в источнике нет позиций текущего шаблона. Цены и доступность не изменятся.')
+      : 'Совпадений нет: выбранные позиции не найдены в источнике. Цены и доступность не изменятся.';
     var preview = shown.length ? '<div class="iw-copy-preview"><div class="iw-copy-row iw-copy-row--head"><div>Позиция</div><div>Артикул</div>' + CATS.map(function (c) { return '<div>' + esc(c.short) + '</div>'; }).join('') + '</div>' +
       shown.map(function (r) {
         return '<div class="iw-copy-row"><div>' + esc(r.it.n) + '</div><div>' + esc(String(r.it.a).indexOf('MOD') === 0 ? '—' : r.it.a) + '</div>' + CATS.map(function (c) { return cellHTML(r.cells[c.id]); }).join('') + '</div>';
-      }).join('') + '</div>' + (rows.length > shown.length ? '<div class="iw-hint">Ещё ' + (rows.length - shown.length) + ' ' + plural(rows.length - shown.length, 'позиция', 'позиции', 'позиций') + '.</div>' : '') : '<div class="iw-hint iw-copy-miss">Совпадений нет: выбранные позиции не найдены в источнике. Ничего не изменится.</div>';
+      }).join('') + '</div>' + (rows.length > shown.length ? '<div class="iw-hint">Ещё ' + (rows.length - shown.length) + ' ' + plural(rows.length - shown.length, 'позиция', 'позиции', 'позиций') + '.</div>' : '') : '<div class="iw-hint iw-copy-miss">' + miss + '</div>';
     var stateWarn = (totals.off || totals.zero || totals.noPrice) ? '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">В источнике есть «Нет в продаже», 0 или нет цены. «Нет в продаже» и 0 копируются как есть; позиция без цены станет «Нет в продаже».</span></div>' : '';
     var deletedWarn = deleted ? '<div class="iw-hint">Удалённых из номенклатуры позиций пропущено: <b>' + deleted + '</b>. Удалённые позиции не копируются.</div>' : '';
     var noPriceNote = totals.noPrice ? ' В том числе без цены: <b>' + totals.noPrice + '</b> — ' + (totals.noPrice === 1 ? 'станет' : 'станут') + ' «Нет в продаже».' : '';
@@ -1400,8 +1658,8 @@
         '<div class="iw-pick-search"><span class="ds-search ds-search--s" style="width:100%"><span class="ds-search__icon"><span class="material-icons">search</span></span><span class="ds-search__label" style="width:100%"><input type="text" placeholder="Название, метка, комментарий или тип" value="' + esc(S.copyTemplateQ) + '" data-inp="copy-template-q"></span></span></div>' +
         '<div class="iw-pick-list" id="copyTemplateList" style="max-height:190px">' + (tplRows || '<div class="iw-empty" style="min-height:90px"><span class="material-icons">search_off</span><p>Шаблон не найден</p></div>') + '</div>' +
         '<span class="iw-support">Поиск по названию, метке, комментарию и типу</span></div>';
-    var summary = '<div class="iw-hint">Совпало: <b>' + rows.length + '</b> из <b>' + total + '</b> ' + (noSelection ? (S.copySource === 'template' ? 'позиций шаблона' : 'позиций') : 'выбранных позиций') + '. Будет скопировано: <b>' + totals.ok + '</b> цен, <b>' + totals.off + '</b> «Нет в продаже», <b>' + totals.zero + '</b> ' + plural(totals.zero, 'нулевая', 'нулевые', 'нулевых') + '.' + (newCount ? ' Новых позиций: <b>' + newCount + '</b>.' : '') + noPriceNote + ' Ограничение по ресторанам не меняется.</div>';
-    return dlgHead('Копировать цены и позиции из...', noSelection ? 'Без отмеченных позиций копируется весь шаблон: позиции, цены и доступность. Совпадение — по артикулу.' : 'Цены и доступность выбранных позиций заменятся состояниями источника. Совпадение — по артикулу.') +
+    var summary = '<div class="iw-hint">Совпало: <b>' + matchedCount + '</b> из <b>' + total + '</b> ' + (noSelection ? (S.copySource === 'template' ? 'позиций шаблона' : 'позиций') : 'выбранных позиций') + '. Будет скопировано: <b>' + totals.ok + '</b> цен, <b>' + totals.off + '</b> «Нет в продаже», <b>' + totals.zero + '</b> ' + plural(totals.zero, 'нулевая', 'нулевые', 'нулевых') + '.' + (newCount ? ' Новых позиций: <b>' + newCount + '</b>.' : '') + noPriceNote + ' Ограничение по ресторанам не меняется.</div>';
+    return dlgHead('Копировать цены и позиции из...', noSelection ? (S.copySource === 'order' ? 'Без отмеченных позиций обновляются цены и доступность совпавших позиций; состав не меняется. Совпадение — по артикулу.' : 'Без отмеченных позиций копируется весь шаблон: позиции, цены и доступность. Совпадение — по артикулу.') : 'Цены и доступность выбранных позиций заменятся состояниями источника. Совпадение — по артикулу.') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
       '<div class="iw-field"><span class="iw-label">Источник</span><div class="iw-source-grid">' +
       '<label class="iw-source-option' + (S.copySource === 'order' ? ' iw-source-option--on' : '') + '" data-act="copy-source" data-source="order" role="radio" aria-checked="' + (S.copySource === 'order') + '"><span class="iw-source-option__title">Из приказа<span class="iw-source-option__meta">Цены и доступность из ранее созданного приказа</span></span></label>' +
@@ -1410,7 +1668,7 @@
       '<div class="iw-copy-cols"><div class="iw-copy-source">' + sourceField + '</div>' +
       '<div class="iw-copy-side">' + stateWarn + deletedWarn + summary + preview + '</div></div>' +
       '</div></div>' +
-      dlgFoot('<span class="iw-hint" style="margin-right:auto">' + (noSelection ? 'Если ничего не отмечено, копируются все позиции шаблона. ' : '') + 'Состояния копируются как есть; цены нет — «Нет в продаже»; удалённые позиции не копируются</span>' +
+      dlgFoot('<span class="iw-hint" style="margin-right:auto">' + (noSelection ? (S.copySource === 'template' ? 'Без отмеченных позиций копируется весь шаблон: позиции, цены и доступность. ' : 'Без отмеченных позиций обновляются цены и доступность совпавших позиций; состав не меняется. ') : 'Копируются цены и доступность отмеченных позиций; состав не меняется. ') + 'Состояния копируются как есть; цены нет — «Нет в продаже»; удалённые позиции не копируются</span>' +
         '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
         '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="copy-apply"' + (rows.length ? '' : ' disabled') + '><span class="ds-btn__label">Копировать</span></button>');
   }
@@ -1477,7 +1735,7 @@
     if (!S.draft) return null;
     return {
       prices: cloneMap(S.draft.prices), manual: cloneMap(S.draft.manual),
-      off: cloneMap(S.draft.off), absent: cloneMap(S.draft.absent),
+      off: cloneMap(S.draft.off), absent: cloneMap(S.draft.absent), offPrev: cloneMap(S.draft.offPrev),
       items: cloneMap(S.draft.items), points: (S.draft.points || []).slice(),
       pointsLabel: S.draft.pointsLabel || '', from: S.draft.from || '', to: S.draft.to || '',
       comment: S.draft.comment || '', setName: S.draft.setName || '', setId: S.draft.setId || null,
@@ -1496,6 +1754,7 @@
     S.draft.manual = cloneMap(snap.manual);
     S.draft.off = cloneMap(snap.off);
     S.draft.absent = cloneMap(snap.absent);
+    S.draft.offPrev = cloneMap(snap.offPrev);
     if (snap.items) S.draft.items = cloneMap(snap.items);
     if (snap.points) S.draft.points = snap.points.slice();
     if (typeof snap.pointsLabel === 'string') S.draft.pointsLabel = snap.pointsLabel;
@@ -1613,34 +1872,28 @@
       if (S.calc.priceMode === 'set') {
         var ex = calcExactNum();
         if (ex == null || ex <= 0) return 'Укажите цену больше нуля';
-        var txt = 'Будет установлена цена ' + ex + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
-        if (st.will) txt += '. Позиции «Нет в продаже» станут в продаже в выбранных категориях.';
+        var txt = 'Будет установлена цена ' + ex + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · базовый прайс-лист';
+        if (st.will) txt += '. Позиции «Нет в продаже» станут в продаже.';
         return txt;
       }
       var txt2 = 'Будет изменено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
       return txt2;
     }
     if (S.calc.action === 'off') {
-      var txt3 = 'Будет исключено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+      var txt3 = 'Будет исключено из продажи: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций');
       if (st.already) txt3 += '; уже «Нет в продаже»: ' + st.already;
       return txt3;
     }
-    var txt4 = 'Будет включено: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях');
+    var txt4 = 'Будет включено в продажу: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций');
     if (st.already) txt4 += '; уже в продаже: ' + st.already;
     return txt4;
   }
   function calcCallout() {
     var cats = calcCats();
     var rest = CATS.filter(function (c) { return c.id !== 'base' && !S.calc.cats[c.id]; });
-    if (S.calc.action === 'on') {
-      if (allCalcCats()) return { cls: 'ok', text: 'Позиция будет включена в продажу во всех ценовых категориях' };
-      if (S.calc.cats.base) return { cls: 'info', text: 'Базовая категория будет включена в продажу; остальные категории — только отмеченные' };
-      return { cls: 'info', text: 'Базовая категория останется «Нет в продаже». Цены в отмеченных категориях не изменятся' };
-    }
-    if (!cats.length) return { cls: 'warn', text: 'Выберите хотя бы одну ценовую категорию' };
-    if (allCalcCats()) return { cls: 'ok', text: 'Позиция будет исключена из продажи во всех ценовых категориях' };
-    if (S.calc.cats.base && rest.length) return { cls: 'warn', text: 'Позиция будет исключена из продажи в базовой категории и останется в продаже в ' + (rest.length === 1 ? 'категории ' : 'категориях ') + rest.map(function (c) { return '«' + c.name + '»'; }).join(', ') };
-    return { cls: 'info', text: 'Позиция останется в продаже в базовой категории' };
+    if (S.calc.action === 'on') return { cls: 'ok', text: 'Позиция будет включена в продажу в базовом прайс-листе' };
+    if (!cats.length) return { cls: 'warn', text: 'Выберите базовый прайс-лист' };
+    return { cls: 'ok', text: 'Позиция будет исключена из продажи в базовом прайс-листе' };
   }
   function openCalc(mode) {
     var menu = document.getElementById('editMenu');
@@ -1679,7 +1932,7 @@
       rememberUndo(S.calc.priceMode === 'set' ? 'установку точной цены' : 'изменение цены');
       rows.forEach(function (it) {
         cats.forEach(function (c) {
-          var nv = round1(calcNewPrice(calcBasePrice(it, c.id)));
+          var nv = S.calc.priceMode === 'set' ? calcExactNum() : calcNewPrice(calcBasePrice(it, c.id));
           S.draft.prices[key(it, c.id)] = nv;
           S.draft.manual[key(it, c.id)] = true;
           delete S.draft.absent[key(it, c.id)];
@@ -1687,7 +1940,7 @@
         });
       });
       if (S.calc.priceMode === 'set') {
-        toast('Установлена цена ' + calcExactNum() + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' · ' + st.cats + ' ' + plural(st.cats, 'категория', 'категории', 'категорий'), 'check_circle', true);
+        toast('Установлена цена ' + calcExactNum() + ' ₽: ' + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций'), 'check_circle', true);
       } else {
         var m = calcMarkupNum();
         var sign = m > 0 ? '+' : (m < 0 ? '−' : '');
@@ -1699,7 +1952,7 @@
       rows.forEach(function (it) {
         cats.forEach(function (c) { setOff(it, c.id, !on); });
       });
-      toast((on ? 'Включено в продажу: ' : 'Исключено из продажи: ') + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций') + ' в ' + st.cats + ' ' + plural(st.cats, 'категории', 'категориях', 'категориях'), 'check_circle', true);
+      toast((on ? 'Включено в продажу: ' : 'Исключено из продажи: ') + st.will + ' ' + plural(st.will, 'позиция', 'позиции', 'позиций'), 'check_circle', true);
     }
     S.calc.error = false;
     S.dialog = null;
@@ -1712,7 +1965,7 @@
     var rows = selectedItems();
     var selectedCatsN = calcCats().length;
     var allCats = allCalcCats();
-    var setMode = c.priceMode === 'set';
+    var setMode = true;
 
     var catRows = CATS.map(function (x) {
       var on = !!c.cats[x.id];
@@ -1733,42 +1986,24 @@
     var catHint;
     if (isAvail) {
       catHint = c.action === 'off'
-        ? (allCats ? 'Все категории отмечены — позиция исключается из продажи во всех ценовых категориях' : (c.cats.base ? 'Исключение базовой категории не исключает остальные — отмеченные категории будут исключены' : 'Базовая категория останется в продаже — отмеченные категории будут исключены'))
-        : 'Включение вернёт выбранные категории в продажу';
+        ? 'Позиция будет исключена из продажи в базовом прайс-листе'
+        : 'Позиция вернётся в продажу в базовом прайс-листе';
     } else if (setMode) {
-      catHint = 'Цена установится во всех отмеченных категориях; невыбранные категории не меняются.';
+      catHint = '';
     } else {
       catHint = c.cats.base ? 'Цена считается от текущей цены каждой выбранной категории; невыбранные категории не меняются.' : 'Базовая категория не меняется — цена считается от текущей цены отмеченных категорий.';
     }
 
     var params;
     if (isAvail) {
-      params = '<div class="iw-callout iw-callout--' + callout.cls + '">' + callout.text + '</div>';
+      params = '';
     } else {
       params = '<div class="iw-editor-section">' +
-        '<div class="iw-editor-section__title">Параметры расчёта</div>' +
-        '<div class="iw-action-switch" role="tablist" aria-label="Способ изменения цены">' +
-          '<button type="button" class="iw-action-switch__btn' + (!setMode ? ' active' : '') + '" data-act="calc-price-mode" data-pm="adjust">Наценка / скидка</button>' +
-          '<button type="button" class="iw-action-switch__btn' + (setMode ? ' active' : '') + '" data-act="calc-price-mode" data-pm="set">Установить цену</button>' +
+        '<div class="iw-editor-section__title">Установить цену</div>' +
+        '<div class="iw-calcrow"><label for="calcExact">Цена, ₽</label>' +
+          '<input class="iw-input iw-input--m" id="calcExact" type="number" min="0" step="0.01" value="' + esc(c.exact) + '" data-inp="calc-exact">' +
         '</div>' +
-        (setMode
-          ? '<div class="iw-calcrow"><label for="calcExact">Цена, ₽</label>' +
-              '<input class="iw-input iw-input--m" id="calcExact" type="number" min="0" step="0.01" value="' + esc(c.exact) + '" data-inp="calc-exact">' +
-            '</div>' +
-            '<div class="iw-editor-hint" id="calcHint">Цена установится для всех отмеченных позиций в выбранных категориях. Позиции «Нет в продаже» тоже станут доступны.</div>'
-          : '<div class="iw-calcrow"><label for="calcMarkup">Наценка / скидка</label>' +
-              '<input class="iw-input iw-input--m" id="calcMarkup" type="number" step="0.5" value="' + esc(c.markup) + '" data-inp="calc-markup">' +
-              '<select class="iw-select iw-select--s" id="calcMtype" data-inp="calc-mtype" aria-label="Единица наценки">' +
-                '<option value="percent"' + (c.mtype === 'percent' ? ' selected' : '') + '>%</option>' +
-                '<option value="sum"' + (c.mtype === 'sum' ? ' selected' : '') + '>₽</option>' +
-              '</select></div>' +
-            '<div class="iw-calcrow iw-calcrow--top"><span class="iw-calcrow__label">Округление</span><div class="iw-rounds">' +
-              roundOpt('none', 'Без округления') +
-              roundOpt('0.5', 'До 50 коп.') +
-              roundOpt('1', 'До 1 рубля') +
-              '<label class="iw-roundopt"><span class="ds-radio"><input class="ds-radio__input" type="radio" name="calcRound" data-inp="calc-round" value="n"' + (c.round === 'n' ? ' checked' : '') + '><span class="ds-radio__box"></span></span>До <input class="iw-input iw-input--xs" type="number" min="5" max="1000" step="5" value="' + c.roundN + '" data-inp="calc-round-n"' + (c.round === 'n' ? '' : ' disabled') + '> рублей</label>' +
-            '</div></div>' +
-            '<div class="iw-editor-hint" id="calcHint">Отрицательная наценка = скидка. Для позиций «Нет в продаже» базой будет цена номенклатуры; после применения они станут доступны.</div>') +
+        '<div class="iw-editor-hint" id="calcHint">Цена установится для всех отмеченных позиций. Позиции «Нет в продаже» тоже станут доступны.</div>' +
         '</div>';
     }
 
@@ -1787,21 +2022,15 @@
           '<button type="button" class="iw-action-switch__btn' + (c.action === 'on' ? ' active' : '') + '" data-act="calc-action" data-a="on">Включить в продажу</button>' +
         '</div>' : '') +
         '<div class="iw-editor-section">' +
-          '<div class="iw-editor-section__head"><span class="iw-editor-section__title">Ценовые категории</span><span class="iw-editor-section__meta">Выбрано: ' + selectedCatsN + ' из ' + CATS.length + '</span></div>' +
-          '<div class="iw-catbox">' +
-            '<label class="iw-catrow iw-catrow--all">' +
-              '<span class="ds-checkbox ds-checkbox--m"><input class="ds-checkbox__input" type="checkbox" data-inp="calc-all-cats"' + (allCats ? ' checked' : '') + '><span class="ds-checkbox__box"></span></span>' +
-              '<span class="iw-catrow__name">Все категории</span>' +
-              '<span class="iw-catrow__state ' + (allCats ? 'iw-state--on' : (selectedCatsN ? 'iw-state--mixed' : 'iw-state--empty')) + '">' + (allCats ? 'все' : (selectedCatsN ? 'частично' : 'ничего')) + '</span>' +
-            '</label>' + catRows +
-          '</div>' +
+          '<div class="iw-editor-section__head"><span class="iw-editor-section__title">Цена</span>' + (CATS.length > 1 ? '<span class="iw-editor-section__meta">Базовый прайс-лист</span>' : '') + '</div>' +
+          (CATS.length > 1 ? '<div class="iw-catbox">' + catRows + '</div>' : '') +
           '<div class="iw-editor-hint">' + catHint + '</div>' +
         '</div>' + params +
         '<div class="iw-editor-summary" id="calcSummary">' + calcSummaryText() + '</div>' +
         (c.error ? '<div class="iw-editor-error">Не удалось сохранить изменения. Повторите попытку</div>' : '') +
       '</div>' +
       '<div class="iw-editor__foot">' +
-        '<span class="iw-editor__note" id="calcNote">' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций') + ' · ' + selectedCatsN + ' ' + plural(selectedCatsN, 'категория', 'категории', 'категорий') + '</span>' +
+        '<span class="iw-editor__note" id="calcNote">' + rows.length + ' ' + plural(rows.length, 'позиция', 'позиции', 'позиций') + ' · базовый прайс-лист</span>' +
         '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" type="button" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
         '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" type="button" data-act="calc-apply"' + (rows.length && selectedCatsN && calcValid() ? '' : ' disabled') + '><span class="ds-btn__label">' + applyLabel + '</span></button>' +
       '</div>';
@@ -1811,28 +2040,12 @@
     var c = S.conflict || {};
     return dlgHead('Пересечение с другим приказом', 'В системе уже есть приказ с этим продуктом на ту же дату начала действия') +
       '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
-      '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">При проведении система удалит из списка продукты, для которых уже есть приказы в выбранных ресторанах на такую же дату начала действия.</span></div>' +
+      '<div class="ds-banner ds-banner--warning ds-banner--horizontal"><span class="ds-banner__text">В части ресторанов уже есть приказ с этими продуктами на ту же дату. При проведении такие рестораны будут исключены для конфликтующих позиций; остальные позиции и рестораны приказа сохранятся.</span></div>' +
       '<div class="iw-hint" style="margin-top:12px">Приказ № <b>' + esc(c.num) + '</b> от ' + esc(c.from) + ' · ' + esc(c.set || '') + ' · ' + esc(c.points || '') + ' · ' + esc(c.author || '') + '</div>' +
-      '<div class="iw-hint" style="margin-top:8px">Можно выбрать другую дату начала или провести приказ всё равно — тогда пересекающиеся позиции не применятся.</div>' +
+      '<div class="iw-hint" style="margin-top:8px">Можно выбрать другую дату начала или провести приказ всё равно — конфликтующие рестораны не получат позицию, остальные получат.</div>' +
       '</div></div>' +
       dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Изменить дату</span></button>' +
         '<button class="ds-btn ds-btn--m ds-btn--negative ds-btn--filled" data-act="prove-force"><span class="ds-btn__label">Провести всё равно</span></button>');
-  }
-
-  function dialogSavePoints() {
-    var d = S.draft;
-    var n = d.points.length;
-    var preview = d.points.slice(0, 3).map(function (x) { return pointShort(x).split(' - ')[0]; }).join(', ') + (n > 3 ? ' и ещё ' + (n - 3) : '');
-    var exists = S.storeSets.some(function (x) { return x.name.toLowerCase() === (S.storeSetName || '').trim().toLowerCase(); });
-    return dlgHead('Сохранить набор точек', 'Текущий выбор ресторанов станет набором') +
-      '<div class="ds-dialog-content"><div class="iw-dialog__body">' +
-      '<div class="iw-field"><label class="iw-label" for="storeSetName">Название набора</label>' +
-      '<input class="iw-input" id="storeSetName" type="text" value="' + esc(S.storeSetName) + '" data-inp="store-set-name">' +
-      '<span class="iw-support">' + (exists ? 'Набор с таким именем уже есть — он будет обновлён.' : 'Так набор будет называться в списке наборов точек') + '</span></div>' +
-      '<div class="iw-hint" style="padding:12px;background:var(--ds-color-surface-default-variant);border-radius:var(--ds-radius-2x)">В набор войдут ' + n + ' ' + plural(n, 'точка', 'точки', 'точек') + ': ' + esc(preview) + '.</div>' +
-      '</div></div>' +
-      dlgFoot('<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--outlined" data-act="close-dialog"><span class="ds-btn__label">Отмена</span></button>' +
-        '<button class="ds-btn ds-btn--m ds-btn--accent ds-btn--filled" data-act="save-points-apply"><span class="ds-btn__label">Сохранить набор</span></button>');
   }
 
   /* ── Действия ─────────────────────────────────────────────────────────── */
@@ -1842,6 +2055,13 @@
     if (toast._h) { clearTimeout(toast._h); toast._h = null; }
     var timer = $('#toastTimer');
     if (timer) timer.hidden = true;
+  }
+  function hideToast() {
+    toastTimerStop();
+    var t = $('#toast');
+    if (t) t.hidden = true;
+    var ub = $('#toastUndo');
+    if (ub) ub.hidden = true;
   }
   function toastTimerDraw(left) {
     var bar = $('#toastTimerBar');
@@ -1888,8 +2108,9 @@
       toast._h = setTimeout(function () { t.hidden = true; }, 4200);
     }
   }
-  function addOrderToList() {
-    var d = S.draft;
+  function addOrderToList(draft) {
+    var d = draft || S.draft;
+    S.orderSnapshots[d.num] = JSON.parse(JSON.stringify(d));
     var exists = S.orders.some(function (o) { return o.num === d.num; });
     var row = {
       num: d.num, status: d.status, from: fmtDate(d.from), to: fmtDate(d.to),
@@ -1899,51 +2120,113 @@
     if (exists) S.orders = S.orders.map(function (o) { return o.num === d.num ? row : o; });
     else S.orders.unshift(row);
   }
+  function seedOrderSnapshots() {
+    S.orders.forEach(function (o) {
+      if (S.orderSnapshots[o.num]) return;
+      var d = null;
+      var src = findOrderSource(o.num);
+      if (src) {
+        d = draftFromOrderSource(src);
+      } else {
+        var set = null;
+        for (var i = 0; i < S.sets.length; i++) if (S.sets[i].name === o.set) set = S.sets[i];
+        if (!set) return;
+        d = makeDraft(set);
+        var count = 0;
+        var m = String(o.points || '').match(/^(\d+)/);
+        if (o.points === 'Вся сеть') count = S.points.length;
+        else if (m) count = Math.min(Number(m[1]), S.points.length);
+        d.points = S.points.slice(0, count);
+        d.pointsLabel = o.points || '';
+      }
+      d.num = o.num;
+      d.status = o.status || 'proveden';
+      d.from = toISO(o.from);
+      d.to = toISO(o.to || '');
+      d.comment = d.comment || '';
+      d.setName = o.set || d.setName;
+      if (o.items && d.items.length > o.items) d.items = d.items.slice(0, o.items);
+      S.orderSnapshots[o.num] = JSON.parse(JSON.stringify(d));
+    });
+  }
   function validate() {
     var d = S.draft, errs = [];
     if (!/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) errs.push({ msg: 'Укажите дату начала в формате дд.мм.гггг — без неё приказ не подействует ни на одну точку.', tab: 'info' });
     if (!d.points.length) errs.push({ msg: 'Выберите хотя бы один ресторан: приказ без точек не проводится.', tab: 'stores' });
-    if (!d.items.length) errs.push({ msg: 'В приказе нет позиций — добавьте состав из шаблона или категории.', tab: 'prices' });
+    if (!d.items.length) errs.push({ msg: 'В приказе нет позиций — добавьте состав из шаблона или вручную.', tab: 'prices' });
     return errs;
   }
-  function conflictOrder() {
+  function conflictSources() {
     var d = S.draft;
-    if (!d || !/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) return null;
-    var iso = toISO(d.from);
-    for (var i = 0; i < S.orders.length; i++) {
-      var o = S.orders[i];
-      if (o.num === d.num) continue;
-      if (d.setName && o.set !== d.setName) continue;
-      if (toISO(o.from) !== iso) continue;
-      return o;
-    }
-    return null;
+    if (!d || !/^\d{2}\.\d{2}\.\d{4}$/.test(d.from)) return [];
+    var iso = toISO(d.from), out = [];
+    var draftArts = {};
+    d.items.forEach(function (it) { draftArts[it.a] = 1; });
+    S.orderSources.forEach(function (o) {
+      if (String(o.num) === String(d.num)) return;
+      if (toISO(o.from) !== iso) return;
+      if (!(o.items || []).some(function (it) { return draftArts[it.a]; })) return;
+      if (o.points && o.points.indexOf('Вся сеть') < 0 && d.points.length) {
+        var hit = d.points.some(function (p) { return o.points.indexOf(p) >= 0; });
+        if (!hit) return;
+      }
+      out.push({ row: o, items: o.items || [], points: o.points || '' });
+    });
+    Object.keys(S.orderSnapshots).forEach(function (num) {
+      if (String(num) === String(d.num)) return;
+      var snap = S.orderSnapshots[num];
+      if (!snap || toISO(snap.from) !== iso) return;
+      if (!(snap.items || []).some(function (it) { return draftArts[it.a]; })) return;
+      if (snap.pointsLabel && snap.pointsLabel.indexOf('Вся сеть') < 0 && d.points.length) {
+        var hit = d.points.some(function (p) { return snap.pointsLabel.indexOf(p) >= 0; });
+        if (!hit) return;
+      }
+      out.push({ row: snap, items: snap.items || [], points: snap.pointsLabel || '' });
+    });
+    return out;
+  }
+  function conflictOrder() {
+    var list = conflictSources();
+    return list.length ? list[0].row : null;
   }
   function prove() {
     if (!S.draft) return;
     var errs = validate();
     S.errors = errs.map(function (e) { return e.msg; });
     if (errs.length) { S.tab = errs[0].tab; render(); return; }
-    var conflict = conflictOrder();
-    if (conflict && !S.proveAnyway) {
-      S.conflict = conflict;
+    var conflicts = conflictSources();
+    if (conflicts.length && !S.proveAnyway) {
+      S.conflict = conflicts[0].row;
       S.dialog = 'intersect';
       renderDialog();
       return;
+    }
+    var conflicted = 0;
+    if (S.proveAnyway) {
+      var arts = {};
+      conflicts.forEach(function (c) {
+        (c.items || []).forEach(function (it) { arts[it.a] = 1; });
+      });
+      S.draft.items.forEach(function (it) { if (arts[it.a]) conflicted++; });
     }
     S.proveAnyway = false;
     S.draft.status = 'proveden';
     S.draft.pointsLabel = S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек');
     addOrderToList();
+    S.undo = null;
+    hideToast();
     S.view = 'orders'; S.tab = 'list'; S.errors = [];
     render();
-    toast('Приказ № ' + S.draft.num + ' проведён: цены обновятся на выбранных точках с ' + fmtDate(S.draft.from));
+    toast('Приказ № ' + S.draft.num + ' проведён' + (conflicted ? ': в конфликтующих ресторанах исключено позиций: ' + conflicted + '; остальные применены' : '') + ': цены обновятся на выбранных точках с ' + fmtDate(S.draft.from));
   }
   function saveDraft() {
     if (!S.draft) return;
     S.draft.status = 'draft';
     addOrderToList();
+    S.undo = null;
+    hideToast();
     captureBaseline();
+    render();
     toast('Приказ № ' + S.draft.num + ' сохранён');
   }
 
@@ -1994,6 +2277,7 @@
         var newId = 'tpl-' + Date.now();
         S.sets.unshift({ id: newId, name: setName, items: [], author: 'Вы' });
         TMETA[newId] = { type: S.newSetType, tags: [], rule: 0, comment: '', mods: [] };
+        S.emptySets = false;
         S.dialog = null;
         openSetEdit(newId);
         toast('Шаблон «' + setName + '» создан');
@@ -2023,6 +2307,12 @@
         render();
         toast('Изменения сброшены', 'info', true);
         break;
+      case 'toggle-pin':
+        var pm = TMETA[id] || (TMETA[id] = { type: 'new', tags: [], rule: 0, comment: '', mods: [] });
+        pm.pinned = !pm.pinned;
+        render();
+        toast(pm.pinned ? 'Шаблон закреплён в списке' : 'Шаблон откреплён');
+        break;
       case 'del-set':
         S.delId = id;
         S.dialog = 'del-set';
@@ -2034,6 +2324,7 @@
         var delName = del.name, wasOpen = S.view === 'set-edit' && S.setId === del.id;
         S.sets = S.sets.filter(function (x) { return x.id !== del.id; });
         delete TMETA[del.id];
+        if (!S.sets.length) { S.setsQ = ''; S.emptySets = true; }
         S.dialog = null;
         S.delId = null;
         if (wasOpen) backToSets(); else render();
@@ -2045,8 +2336,8 @@
         break;
       case 'new-next':
         if (S.newMode === 'set') { S.pickId = null; S.pickQ = ''; S.dialog = 'pick'; renderDialog(); }
-        else if (S.newMode === 'copy') { S.dialog = null; S.draft = makeDraft(S.sets[0]); S.draft.comment = 'Копия приказа № ' + S.orders[0].num; S.draft.from = ''; S.draft.to = ''; S.draft.points = []; S.view = 'order'; S.tab = 'info'; S.errors = []; captureBaseline(); render(); }
-        else { S.dialog = null; S.draft = makeDraft(null); S.view = 'order'; S.tab = 'info'; S.errors = []; captureBaseline(); render(); }
+        else if (S.newMode === 'copy') { S.dialog = null; S.draft = makeDraft(S.sets[0]); S.draft.comment = 'Копия приказа № ' + S.orders[0].num; S.draft.from = ''; S.draft.to = ''; S.draft.points = []; S.view = 'orders'; S.tab = 'list'; S.errors = []; startCreateWithStores(null); }
+        else { S.dialog = null; S.draft = makeDraft(null); S.view = 'orders'; S.tab = 'list'; S.errors = []; startCreateWithStores(null); }
         break;
       case 'pick-set':
         S.pickId = id;
@@ -2054,23 +2345,38 @@
         break;
       case 'pick-apply':
         var set = findSet(S.pickId);
-        S.dialog = null;
         if (set && S.pickMode === 'append') {
+          S.dialog = null;
           var have = {};
           S.draft.items.forEach(function (i) { have[i.a] = 1; });
           set.items.forEach(function (i) {
             if (have[i.a]) return;
-            S.draft.items.push({ n: i.n, s: i.s, a: i.a, p: i.p, stores: (i.stores || []).slice(), prices: i.prices || {}, off: i.off || {} });
+            var kind = kindOfSet(set, i);
+            S.draft.items.push({ n: i.n, s: i.s, a: i.a, p: i.p, kind: kind, stores: (i.stores || []).slice(), prices: i.prices || {}, off: i.off || {} });
             if (i.off) Object.keys(i.off).forEach(function (cid) { S.draft.off[i.a + ':' + cid] = 1; });
             if (i.missing) i.missing.forEach(function (cid) { S.draft.absent[i.a + ':' + cid] = 1; });
             if (i.prices) Object.keys(i.prices).forEach(function (cid) { S.draft.prices[i.a + ':' + cid] = i.prices[cid]; S.draft.manual[i.a + ':' + cid] = true; });
+          });
+          ((TMETA[set.id] || {}).mods || []).forEach(function (m, mi) {
+            var it = modToItem(m, mi);
+            if (have[it.a]) return;
+            S.draft.items.push(it);
+            Object.keys(it.prices || {}).forEach(function (cid) {
+              S.draft.prices[it.a + ':' + cid] = it.prices[cid];
+              S.draft.manual[it.a + ':' + cid] = true;
+            });
+            Object.keys(it.off || {}).forEach(function (cid) { S.draft.off[it.a + ':' + cid] = 1; });
           });
           normalizeDraft(S.draft);
           S.draft.comment = S.draft.comment || ('Состав из шаблона «' + set.name + '»');
           toast('Добавлено позиций: ' + set.items.length + ' из шаблона «' + set.name + '»');
           S.pickMode = null;
           render();
-        } else if (set) openOrder(set);
+        } else if (set) {
+          S.pickId = null;
+          S.dialog = null;
+          startCreateFromSet(set.id);
+        }
         break;
       case 'add-items':
         if (!requireOrderStores()) break;
@@ -2108,13 +2414,37 @@
         break;
       }
       case 'from-set':
-        if (!findSet(id)) break;
-        S.createFromSetId = id;
-        S.storePickForCreate = true;
-        S.storesDraft = [];
-        S.storesQ = '';
-        S.dialog = 'stores';
+        var fromTpl = findSet(id);
+        if (!fromTpl) break;
+        if (S.mode === 'set' && S.setId === id && isDraftDirty()) {
+          S.pendingSetId = id;
+          S.dialog = 'unsaved';
+          renderDialog();
+          break;
+        }
+        S.dialog = null;
+        startCreateFromSet(id);
+        break;
+      case 'create-mode':
+        S.createMode = id;
         renderDialog();
+        break;
+      case 'create-apply':
+        createFromTemplate();
+        break;
+      case 'open-created':
+        var createdNum = parseInt(el.getAttribute('data-num'), 10);
+        var createdOrder = S.orders.filter(function (x) { return x.num === createdNum; })[0];
+        if (createdOrder) { S.dialog = null; openExisting(createdOrder); }
+        break;
+      case 'created-list':
+        S.dialog = null;
+        S.view = 'orders'; S.tab = 'list';
+        render();
+        break;
+      case 'save-and-create':
+        S.dialog = null;
+        saveSetDraft(true);
         break;
       case 'open-set':
         openSetEdit(id);
@@ -2135,15 +2465,12 @@
         break;
       case 'close-dialog':
         S.dialog = null;
-        if (S.storePickForCreate) { S.storePickForCreate = false; S.createFromSetId = null; }
+        if (S.storePickForCreate) {
+          S.storePickForCreate = false;
+          S.createFromSetId = null;
+          toast('Сначала выберите хотя бы один ресторан — без этого приказ не создать', 'info');
+        }
         renderDialog();
-        break;
-      case 'preset':
-        var p = el.getAttribute('data-p');
-        S.draft.points = presetPoints(p);
-        S.draft.pointsLabel = '';
-        S.errors = [];
-        render();
         break;
       case 'pick-stores':
         S.storePickForCreate = false;
@@ -2164,15 +2491,19 @@
           return;
         }
         if (S.storePickForCreate) {
-          var fromSet = findSet(S.createFromSetId);
-          if (!fromSet) return;
+          var fromSet = S.createFromSetId ? findSet(S.createFromSetId) : null;
+          if (S.createFromSetId && !fromSet) return;
           S.dialog = null;
           S.storePickForCreate = false;
           S.createFromSetId = null;
-          openOrder(fromSet);
+          S.draft = fromSet ? makeDraft(fromSet) : S.draft;
           S.draft.points = S.storesDraft.slice();
           S.draft.pointsLabel = '';
+          S.mode = 'order';
+          S.view = 'order';
           S.tab = 'prices';
+          S.errors = [];
+          S.undo = null;
           captureBaseline();
           render();
           toast('Рестораны выбраны: ' + S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек'), 'check_circle');
@@ -2185,44 +2516,9 @@
         render();
         break;
       case 'unpoint':
-        if (S.draft.points.length <= 1) {
-          toast('В приказе должен остаться хотя бы один ресторан', 'info');
-          break;
-        }
         var up = el.getAttribute('data-p');
         S.draft.points = S.draft.points.filter(function (x) { return x !== up; });
         render();
-        break;
-      case 'save-points':
-        S.storeSetName = 'Набор точек — ' + new Date().toLocaleDateString('ru-RU');
-        S.dialog = 'save-points';
-        renderDialog();
-        break;
-      case 'save-points-apply':
-        var sname = (S.storeSetName || '').trim();
-        if (!sname) { toast('Укажите название набора', 'error'); return; }
-        var ids = S.draft.points.slice();
-        var same = S.storeSets.filter(function (x) { return x.name.toLowerCase() === sname.toLowerCase(); })[0];
-        if (same) same.ids = ids;
-        else S.storeSets.push({ id: 'ss-' + Date.now(), name: sname, ids: ids });
-        S.dialog = null;
-        render();
-        toast('Набор точек «' + sname + '» сохранён: ' + ids.length + ' ' + plural(ids.length, 'точка', 'точки', 'точек'));
-        break;
-      case 'apply-store-set':
-        var ss = findStoreSet(el.getAttribute('data-id'));
-        if (!ss) return;
-        S.draft.points = ss.ids.filter(function (x) { return S.points.indexOf(x) >= 0; });
-        S.errors = [];
-        render();
-        toast('Набор «' + ss.name + '» применён: ' + S.draft.points.length + ' ' + plural(S.draft.points.length, 'точка', 'точки', 'точек'));
-        break;
-      case 'del-store-set':
-        var ds = findStoreSet(el.getAttribute('data-id'));
-        if (!ds) return;
-        S.storeSets = S.storeSets.filter(function (x) { return x.id !== ds.id; });
-        render();
-        toast('Набор точек «' + ds.name + '» удалён', 'delete');
         break;
       case 'item-stores':
         openItemStores();
@@ -2236,8 +2532,8 @@
         break;
       }
       case 'item-stores-all':
-        S.itemStoresAll = true;
-        S.itemStoresDraft = [];
+        S.itemStoresAll = !S.itemStoresAll;
+        if (S.itemStoresAll) S.itemStoresDraft = [];
         renderDialog();
         break;
       case 'item-stores-apply':
@@ -2369,7 +2665,8 @@
         var oq = el.value.toLowerCase();
         var olist = document.getElementById('copyOrderList');
         if (olist) Array.prototype.forEach.call(olist.querySelectorAll('[data-haystack]'), function (row) {
-          row.hidden = row.getAttribute('data-haystack').toLowerCase().indexOf(oq) < 0;
+          var keep = String(row.getAttribute('data-id')) === String(S.copyOrderNum);
+          row.hidden = !keep && row.getAttribute('data-haystack').toLowerCase().indexOf(oq) < 0;
         });
         setCopyEmpty(olist, 'Приказ не найден');
         break;
@@ -2379,7 +2676,8 @@
         var tq = el.value.toLowerCase();
         var tlist = document.getElementById('copyTemplateList');
         if (tlist) Array.prototype.forEach.call(tlist.querySelectorAll('[data-haystack]'), function (row) {
-          row.hidden = row.getAttribute('data-haystack').toLowerCase().indexOf(tq) < 0;
+          var keep = String(row.getAttribute('data-id')) === String(S.copyTemplateId);
+          row.hidden = !keep && row.getAttribute('data-haystack').toLowerCase().indexOf(tq) < 0;
         });
         setCopyEmpty(tlist, 'Шаблон не найден');
         break;
@@ -2402,27 +2700,33 @@
         if (!it) return;
         var kk = el.getAttribute('data-k');
         var raw = String(el.value).replace(/\s/g, '').replace(',', '.').trim();
+        var oldVal = (kk in S.draft.prices) ? S.draft.prices[kk] : priceOf(it, keyv.slice(1).join(':'));
         S.undo = null;
         if (S._priceEmptyTimer) { clearTimeout(S._priceEmptyTimer); S._priceEmptyTimer = null; }
         if (raw === '') {
+          S.draft.prices[kk] = 0;
+          S.draft.manual[kk] = true;
+          delete S.draft.absent[kk];
+          updateCounters();
           S._priceEmptyTimer = setTimeout(function () {
             if (!document.body.contains(el)) return;
             if (String(el.value).trim() !== '') return;
-            S.draft.prices[kk] = 0;
-            S.draft.manual[kk] = true;
-            delete S.draft.absent[kk];
             el.value = '0';
-            el.classList.add('iw-price--manual');
+            el.closest('.iw-cell').classList.add('iw-price--manual');
             updateCounters();
           }, 700);
           break;
         }
         var val = parseFloat(raw);
-        if (isNaN(val) || val < 0) val = 0;
+        if (isNaN(val)) {
+          if (/^-/.test(raw)) { el.value = raw; return; }
+          el.value = oldVal; return;
+        }
+        if (val < 0) { toast('Цена не может быть отрицательной', 'error'); el.value = oldVal; return; }
         S.draft.prices[kk] = round1(val);
         S.draft.manual[kk] = true;
         delete S.draft.absent[kk];
-        el.classList.add('iw-price--manual');
+        el.closest('.iw-cell').classList.add('iw-price--manual');
         updateCounters();
         break;
       }
@@ -2443,7 +2747,6 @@
       case 'tag-input': S.tagDraft = el.value; break;
       case 'set-comment': { var cm = TMETA[S.setId]; if (cm) cm.comment = el.value; updateCounters(); break; }
       case 'save-tags': S.saveTags = el.value; break;
-      case 'store-set-name': S.storeSetName = el.value; break;
     }
   });
 
@@ -2499,13 +2802,16 @@
       actions.insertAdjacentHTML('afterbegin', '<button class="ds-btn ds-btn--m ds-btn--neutral ds-btn--text ds-btn--icon" data-act="reset-draft" title="Сбросить изменения" aria-label="Сбросить изменения"><span class="ds-btn__icon"><span class="material-icons">info</span></span></button>');
     } else if (!dirty && reset) {
       reset.remove();
+    } else if (reset) {
+      reset.disabled = !dirty;
+      reset.title = dirty ? 'Сбросить изменения' : 'Изменений нет';
     }
     var headReset = document.querySelector('.iw-head [data-act="reset-draft"]');
     if (headReset) {
       headReset.disabled = !dirty;
       headReset.title = dirty ? 'Вернуть состояние на момент открытия шаблона' : 'Изменений нет';
     }
-    ['edit-menu', 'calc-exact'].forEach(function (act) {
+    ['edit-menu', 'calc-exact', 'calc'].forEach(function (act) {
       var btn = $('[data-act="' + act + '"]');
       if (btn) {
         btn.disabled = selectedCount() === 0;
@@ -2517,7 +2823,7 @@
   /* ── Стартовые состояния (?state=) ────────────────────────────────────── */
   function fixHeader() {
     var hdr = document.querySelector('.apph__store-name');
-    if (hdr && hdr.textContent.indexOf('350') < 0) hdr.textContent = 'Все рестораны (350)';
+    if (hdr && hdr.textContent.indexOf('(20)') < 0) hdr.textContent = 'Все рестораны (20)';
   }
   function fit() {
     var f = document.querySelector('.frame');
@@ -2543,17 +2849,14 @@
       case 'stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); break;
       case 'dialog-stores': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = S.points.slice(0, 2); S.storesDraft = S.draft.points.slice(); S.dialog = 'stores'; break;
       case 'prices': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
-      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'adjust'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
-      case 'calc-exact': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'set'; S.calc.exact = '150'; S.calc.cats = { base: true, bar: true, yandex: true }; S.dialog = 'calc'; break;
+      case 'calc': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'set'; S.calc.exact = '150'; S.calc.cats = { base: true }; S.dialog = 'calc'; break;
+      case 'calc-exact': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true }; S.calc.mode = 'price'; S.calc.priceMode = 'set'; S.calc.exact = '150'; S.calc.cats = { base: true }; S.dialog = 'calc'; break;
       case 'avail':
       case 'avail-on':
         S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.draft.sel = { 0: true, 1: true, 2: true };
-        S.calc.mode = 'avail'; S.calc.action = name === 'avail-on' ? 'on' : 'off'; S.calc.cats = { base: true, bar: true, yandex: true };
+        S.calc.mode = 'avail'; S.calc.action = name === 'avail-on' ? 'on' : 'off'; S.calc.cats = { base: true };
         if (name === 'avail-on') { S.draft.items.slice(0, 3).forEach(function (it) { setOff(it, 'base', true); }); }
         S.dialog = 'calc'; break;
-      case 'save-points':
-        S.draft = makeDraft(set); S.view = 'order'; S.tab = 'stores'; S.draft.points = presetPoints('msk').slice(0, 5);
-        S.storeSetName = 'Москва — новинки'; S.dialog = 'save-points'; break;
       case 'sets': S.view = 'orders'; S.tab = 'sets'; break;
       case 'templates': S.view = 'orders'; S.tab = 'sets'; break;
       case 'templates-price': S.view = 'orders'; S.tab = 'sets'; break;
@@ -2571,18 +2874,24 @@
         openCopyPrices(); break;
       case 'rule': S.draft = makeDraft(set); S.draft.mode = 'fixed'; S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); break;
       case 'intersect':
-        S.draft = makeDraft(set); S.draft.points = S.points.slice(0, 3); S.draft.from = '02.11.2026';
-        S.conflict = S.orders[0]; S.view = 'order'; S.tab = 'info'; S.dialog = 'intersect'; break;
+        S.draft = makeDraft(set); S.draft.points = S.points.slice(0, 3); S.draft.from = '02.10.2026';
+        S.conflict = findOrderSource(124) || S.orders[0];
+        S.view = 'order'; S.tab = 'info'; S.dialog = 'intersect'; break;
       case 'empty': S.view = 'orders'; S.tab = 'sets'; S.emptySets = true; break;
       case 'loading': S.loading = true; break;
-      case 'validation': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'info'; S.errors = ['Укажите дату начала — иначе приказ не подействует ни на одну точку.']; break;
+      case 'sets-loading': S.view = 'orders'; S.tab = 'sets'; S.loading = true; break;
+      case 'sets-server': S.view = 'orders'; S.tab = 'sets'; S.serverError = true; break;
+      case 'validation': S.draft = makeDraft(set); S.draft.from = ''; S.view = 'order'; S.tab = 'info'; S.errors = ['Укажите дату начала — иначе приказ не подействует ни на одну точку.']; break;
       case 'server': S.draft = makeDraft(set); S.view = 'order'; S.tab = 'prices'; S.draft.points = S.points.slice(0, 3); S.serverError = true; break;
-      case 'done': S.draft = makeDraft(set); S.draft.from = '16.11.2026'; S.draft.points = S.points.slice(0, 20); S.draft.status = 'proveden'; break;
+      case 'done':
+        S.draft = makeDraft(set); S.draft.from = '16.11.2026'; S.draft.points = S.points.slice(0, 20); S.draft.status = 'proveden';
+        addOrderToList(); break;
       default: break;
     }
   }
 
   var stateName = (location.search.match(/[?&]state=([^&]+)/) || [])[1] || 'default';
+  seedOrderSnapshots();
   applyState(stateName);
   if (S.draft) captureBaseline();
   render();
