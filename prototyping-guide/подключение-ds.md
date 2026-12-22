@@ -6,6 +6,19 @@
 спецификация в репозитории `DS` (ссылка в карте ниже).
 «ДС» — дизайн-система iiko: компоненты (классы `ds-*`), токены и организмы.
 
+## Сборки ДС: сначала продуктовая разновидность
+
+Сборки ДС (молекулы и организмы) делятся на базовые и продуктовые разновидности. Канон архитектуры
+и правил выбора — `docs/blocks-architecture.md` в репозитории ДС (локально рядом:
+`../Design-System/docs/blocks-architecture.md`).
+
+Порядок для AI: продуктовая разновидность → её штатная настройка → новая разновидность на базовой
+сущности → пробел ДС (`fixes.md`). Не собирай блок с нуля и не копируй базовую разметку/стили.
+Новая структура — `molecules/base/`, `molecules/<app>/`, `organisms/base/`, `organisms/<app>/`
+(пилот — `documents`). Подключение новых блоков — через `connect.js` с `data-blocks` (и `data-app`
+для коротких id): механизм `DSBlocks` и формат `manifest.js` — `docs/ds-blocks.md` в репозитории
+ДС. Действующие организмы (`organisms/app-*`) пока подключаются так, как описано ниже.
+
 ## Ничего скачивать не нужно
 
 Твой прототип — обычная HTML-страница, которая лежит у тебя где угодно. Она **ссылается на наши
@@ -101,13 +114,20 @@
 - **приходят сами** с демо-страницей (на странице их не собирать): `app-header` (шапка),
   `app-sidenav` (боковое меню), `app-right-panel` (правая панель — шторка шапки);
 - **подключаются вручную по своему readme** (через `connect.js` не приходят — нужны не каждой
-  странице): `app-header-content` — шапка раздела, `app-table-header-actions` — полоса над
-  таблицей, `app-page-footer` — подвал страницы и таблицы, `app-table-card-adaptive` — карточка
-  строки таблицы в адаптиве. Readme — с точными путями подключения и разметкой:
-  - https://raw.githubusercontent.com/iiko-DS/DS/main/organisms/app-header-content/readme.md
+  странице): `app-table-header-actions` — полоса над таблицей, `app-page-footer` — подвал
+  страницы и таблицы, `app-table-card-adaptive` — карточка строки таблицы в адаптиве; старый путь
+  `app-header-content` остаётся совместимостью для существующих страниц. Readme:
   - https://raw.githubusercontent.com/iiko-DS/DS/main/organisms/app-table-header-actions/readme.md
   - https://raw.githubusercontent.com/iiko-DS/DS/main/organisms/app-page-footer/readme.md
   - https://raw.githubusercontent.com/iiko-DS/DS/main/organisms/app-table-card-adaptive/readme.md
+
+**Шапка раздела — DSBlocks-молекула `molecules.base.header-content` (продуктовая «Документы» —
+`molecules.documents.header-content`)**. Подключение — `connect.js` с
+`data-blocks="molecules.base.header-content"` (или полным id продукта) и пустым хостом
+`data-ds-block="…"` + параметрами (`data-hc-*` / `data-doc-*`); внутреннюю разметку `.hc` копировать
+не нужно — её строит `HeaderContent.render/mount/update` по `config.js`/settings. Описание, части,
+API, события — `molecules/base/header-content/readme.md` и
+`molecules/documents/header-content/readme.md`; выжимки для AI — `for-ai.md` там же.
 
 Теперь demo.html есть у **всех компонентов** (батчи A–E, 10.2026) — если компонента нет в списке выше,
 смотри спецификацию; состав и состояния также фиксировались в журнале ДС `fixes.md` (батчи A–E —
