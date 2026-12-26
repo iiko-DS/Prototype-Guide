@@ -2611,7 +2611,7 @@
     view.dialogOpen = false;
     setShipDialogExpanded(false);
     var n = applyPrices(view.shipMode, { markup: view.shipMarkup, cat: view.shipCat });
-    view.prodSelected = {};
+    /* отмеченные строки остаются отмеченными после заполнения — как в приказах (26.12.2026) */
     render();
     showSnack('Цены пересчитаны: ' + n + ' ' + plural(n, 'позиция', 'позиции', 'позиций'), !!story.on);
   }
@@ -2738,8 +2738,7 @@
       if (id === 'after') applyPrices('cost', { markup: 0 });
       else if (id === 'after-markup') applyPrices('cost', { markup: 15 });
       else if (id === 'after-price') applyPrices('price', { cat: 'base' });
-      /* после «Заполнить» выбор снимается — как в confirmShip */
-      if (id === 'after' || id === 'after-markup' || id === 'after-price') view.prodSelected = {};
+      /* после «Заполнить» отмеченные строки остаются отмеченными — как в приказах (26.12.2026) */
       /* выбор строк «Продукты»: selected — отмечены 3 позиции; delete-confirm — диалог удаления;
          deleted — 3 позиции удалены, снекбар */
       if (id === 'selected' || id === 'delete-confirm') {
